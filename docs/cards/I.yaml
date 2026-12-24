@@ -1,0 +1,208 @@
+visibility:
+  description: >-
+    Draw a time series as a row of vertical bars, one per sample.
+    Two samples are linked if a straight line between the tops of their bars clears every bar in between.
+    Peaks see far and become hubs, and samples in a trough see only their neighbours, so the shape of the fluctuations turns into the shape of the network.
+    Every sample sees the next one, so the network is always in one piece.
+  equations:
+    - 'x_c < x_b + (x_a - x_b)\frac{b - c}{b - a} \quad \text{for all } a < c < b'
+  where:
+    - '\(x_a, x_b\): the two samples to be linked, taken at times \(a < b\)'
+    - '\(x_c\): any sample in between'
+  simulation: >-
+    The series are not generated here.
+    They are 4 of the 1000 series in the 1000×1000 time-series collection (CC BY 4.0), copied into this package and named in the parameters.
+    The number of links cannot be tuned, so series were chosen whose graph happens to have 3960 to 4040 links: 14 of the 1000 qualify, and 4 that differ clearly were kept.
+    They are a chaotic food chain, a tremor model, an Ornstein–Uhlenbeck process and an autoregression with outliers.
+  look_for: A dark diagonal with nested square corners, each corner marking a stretch of time between two high points. A few nodes have degrees of 40 to 120.
+  finite_size: >-
+    Because all these series give eight links per sample, they are alike in roughness: very smooth or strongly drifting series give many more links and are absent.
+    Turning the series upside down gives a different network, and stretching or shifting its values does not.
+  references:
+    - {cite: 'Lacasa, L., Luque, B., Ballesteros, F., Luque, J. & Nuño, J. C. (2008). From time series to complex networks: The visibility graph. Proceedings of the National Academy of Sciences 105, 4972–4975.', doi: 10.1073/pnas.0709247105}
+    - {cite: 'Fulcher, B. (2026). The 1000×1000 collection: 1000 synthetic time series from 133 dynamical processes. figshare.', doi: 10.6084/m9.figshare.34013331}
+
+horizontal_visibility:
+  description: >-
+    Samples of a series are linked if you can look horizontally from one to the other with at most one taller sample in the way.
+    Put differently, each sample is linked to the two nearest larger ones on each side.
+    That fixes the number of links whatever the process, so only the way they are shared out differs: independent noise uses every degree, while ordered motion skips some.
+  equations:
+    - '\#\{c : a < c < b,\; x_c \ge \min(x_a, x_b)\} \le \rho'
+    - '\langle k \rangle = 4(\rho + 1), \qquad P(k) = \frac{1}{2\rho + 3}\left(\frac{2\rho + 2}{2\rho + 3}\right)^{k - 2\rho - 2} \text{ for independent noise}'
+  where:
+    - '\(x_a, x_b\): the two samples to be linked; \(x_c\): a sample in between'
+    - '\(\rho\): number of blocking samples that may be seen through; 1 here'
+    - '\(\langle k \rangle\): mean degree, 8 here; \(P(k)\): share of samples with \(k\) links, for \(k \ge 2\rho + 2\)'
+  simulation: >-
+    Two processes that could hardly differ more: the logistic map at the onset of chaos, which is ordered on every scale but never repeats, and independent noise.
+    Samples near the two ends lack larger neighbours on one side, which costs about 45 links for noise.
+    Runs are repeated from new starting values until 3960 links or more are left; for noise that is about one run in four.
+    Reversing a series gives the same network, so time-reversed versions are not included.
+  look_for: A dark band along the diagonal with sparse nested corners. The smallest degree is 4 apart from the ends, and in the ordered case whole degrees are missing.
+  finite_size: >-
+    The exponential degree law is that of an endless series.
+    With 1000 samples only about 20 nodes have more than 20 links, too few to test the tail.
+  references:
+    - {cite: 'Luque, B., Lacasa, L., Ballesteros, F. & Luque, J. (2009). Horizontal visibility graphs: Exact results for random time series. Physical Review E 80, 046103.', doi: 10.1103/PhysRevE.80.046103}
+    - {cite: 'Wang, M., Vilela, A. L. M., Du, R., Zhao, L., Dong, G., Tian, L. & Stanley, H. E. (2018). Exact results of the limited penetrable horizontal visibility graph associated to random time series and its application. Scientific Reports 8, 5130.', doi: 10.1038/s41598-018-23388-1}
+    - {cite: 'Gao, Z.-K., Cai, Q., Yang, Y.-X., Dang, W.-D. & Zhang, S.-S. (2016). Multiscale limited penetrable horizontal visibility graph for analyzing nonlinear time series. Scientific Reports 6, 35622.', doi: 10.1038/srep35622}
+    - {cite: 'Luque, B., Lacasa, L., Ballesteros, F. J. & Robledo, A. (2011). Feigenbaum graphs: A complex network perspective of chaos. PLoS ONE 6, e22411.', doi: 10.1371/journal.pone.0022411}
+
+recurrence:
+  description: >-
+    Follow a dynamical system and note its state at 1000 moments.
+    Two moments are linked if the system was in nearly the same state, however far apart in time they are.
+    The network is a skeleton of the attractor: clustering tells its dimension, and gaps in a fractal attractor break the network into pieces.
+  equations:
+    - 'A_{ij} = \Theta(\varepsilon - \lVert \mathbf{x}_i - \mathbf{x}_j \rVert), \quad i \ne j'
+  where:
+    - '\(\mathbf{x}_i\): state of the system at moment \(i\)'
+    - '\(\varepsilon\): radius within which two states count as the same'
+    - '\(\Theta\): 1 if its argument is positive, 0 otherwise; \(\lVert \cdot \rVert\): Euclidean distance'
+  simulation: >-
+    Four systems: the Hénon map, a quasi-periodic torus, the Lorenz flow, and an eight-variable Lorenz 96 system.
+    The radius is set to give exactly 4000 links.
+    Flows are sampled far enough apart that successive moments are rarely linked, so no temporal neighbours needed to be excluded.
+    The eight-variable system has no picture of its own, and is drawn with a force layout.
+  look_for: The drawing is the attractor itself. In a force layout, look for many small dense patches, strong clustering (0.4 to 0.75) and, in one of the networks, a break-up into separate strands.
+  finite_size: >-
+    With eight links per state, networks on objects of dimension well below 2 fall apart; for the Hénon map the largest piece holds about a quarter of the nodes.
+    This says more about the sampling than about the system.
+    Dimensions and Lyapunov exponents in the ground truth are published values for the systems, not something 1000 states can deliver.
+  references:
+    - {cite: 'Donner, R. V., Zou, Y., Donges, J. F., Marwan, N. & Kurths, J. (2010). Recurrence networks—a novel paradigm for nonlinear time series analysis. New Journal of Physics 12, 033025.', doi: 10.1088/1367-2630/12/3/033025}
+    - {cite: 'Donner, R. V., Heitzig, J., Donges, J. F., Zou, Y., Marwan, N. & Kurths, J. (2011). The geometry of chaotic dynamics — a complex network perspective. European Physical Journal B 84, 653–672.', doi: 10.1140/epjb/e2011-10899-1}
+    - {cite: 'Sprott, J. C. (2003). Chaos and Time-Series Analysis. Oxford University Press.', isbn: '9780198508403'}
+
+ordinal_transition:
+  description: >-
+    Slide a comb of eight to ten teeth along a time series and write down only the rank order of the values it touches.
+    Each rank order met is a node, and an arrow points to the one that comes next, with a weight that counts how often.
+    A plain rhythm runs around a ring of patterns, two rhythms together cover a wider sheet, and chaotic motion makes bands that split and rejoin.
+  equations:
+    - '\pi_t = \text{rank order of } (x_t, x_{t+\tau}, \dots, x_{t+(m-1)\tau})'
+    - 'W_{uv} = \#\{t : \pi_t = u,\; \pi_{t+1} = v\}, \quad u \ne v'
+  where:
+    - '\(x_t\): sample at time \(t\); \(m\): number of teeth, 8 to 10; \(\tau\): lag between teeth, 5 or 6 samples'
+    - '\(\pi_t\): the pattern seen at time \(t\); \(W_{uv}\): number of steps from pattern \(u\) to pattern \(v\)'
+  simulation: >-
+    Three signals of about 25 samples per cycle: a sine wave, two sine waves with incommensurate periods, and the Rössler system.
+    The record stops at the 4000th different transition.
+    A little measurement noise is added, at a level (2 to 4% of the signal's standard deviation) set so that exactly 1000 patterns have been seen by then.
+    Orders and lags were chosen to need little noise; without any, none of the combinations tried gave both numbers.
+    Steps on which the pattern does not change would be self-loops and are left out.
+  look_for: A thick ring with a fringe, a round sheet, or bands that part and meet again. The busiest arrows are used 80 to 150 times, and a third to two thirds of them only once.
+  finite_size: >-
+    Many patterns are produced by the noise and seen once.
+    The ring or band of heavy arrows is the signal; the fringe is not.
+  references:
+    - {cite: 'McCullough, M., Small, M., Stemler, T. & Iu, H. H.-C. (2015). Time lagged ordinal partition networks for capturing dynamics of continuous dynamical systems. Chaos 25, 053101.', doi: 10.1063/1.4919075}
+
+correlation:
+  description: >-
+    Record 1000 fluctuating signals, correlate every pair, and keep the 4000 strongest correlations as links.
+    This is how functional brain networks and climate networks are commonly made.
+    The network is a statistic of the recorded signals and not the wiring between the units: friends of friends become linked, and unseen drivers, short records and slow signals create links where there is no coupling at all.
+  equations:
+    - '\mathbf{x}(t+1) = \mathbf{B}\,\mathbf{x}(t) + \boldsymbol{\eta}(t)'
+    - 'w_{ij} = \mathrm{corr}(x_i, x_j) \quad \text{for the 4000 largest}'
+  where:
+    - '\(\mathbf{x}(t)\): the 1000 signals at time \(t\)'
+    - '\(\mathbf{B}\): memory of each unit and coupling between units; the row sum of the coupling is 0.8, or 0 for no coupling'
+    - '\(\boldsymbol{\eta}(t)\): random input, independent between units unless stated'
+    - '\(w_{ij}\): correlation of signals \(i\) and \(j\) over the record'
+  simulation: >-
+    Two networks have real coupling: a two-dimensional lattice and ten modules.
+    Three have none: hidden drivers shared by groups of units, independent signals with a record of only 12 steps, and independent signals of unequal memory.
+    The true groups, positions or memories are stored with the nodes.
+    Only positive correlations are used, and the smallest one kept is recorded.
+  look_for: Weighted links with more triangles than chance. The matrix may show blocks, a band or one dense corner on a background of evenly scattered links, or only the scatter.
+  finite_size: >-
+    With 1000 signals there are half a million pairs, so 4000 links are the top 0.8%, and with a short record chance correlations fill much of that.
+    Coupling is therefore only partly recovered even when it is strong.
+  references:
+    - {cite: 'Zalesky, A., Fornito, A. & Bullmore, E. (2012). On the use of correlation as a measure of network connectivity. NeuroImage 60, 2096–2106.', doi: 10.1016/j.neuroimage.2012.02.001}
+    - {cite: 'Hlinka, J., Hartman, D. & Paluš, M. (2012). Small-world topology of functional connectivity in randomly connected dynamical systems. Chaos 22, 033107.', doi: 10.1063/1.4732541}
+    - {cite: 'Bialonski, S., Wendler, M. & Lehnertz, K. (2011). Unraveling spurious properties of interaction networks with tailored random networks. PLoS ONE 6, e22826.', doi: 10.1371/journal.pone.0022826}
+
+kuramoto:
+  description: >-
+    A thousand oscillators pull on the phases of those they are coupled to.
+    From random starting phases, tightly knit groups fall into step first and the whole population later.
+    Two oscillators are linked if their phases stay alike, so the network shows who has synchronised so far; it is a statistic of the dynamics and not the coupling.
+  equations:
+    - '\dot{\theta}_i = \omega_i + \frac{K}{8} \sum_j A_{ij} \sin(\theta_j - \theta_i)'
+    - 'w_{ij} = \langle \cos(\theta_i - \theta_j) \rangle \quad \text{for the 4000 largest}'
+  where:
+    - '\(\theta_i\): phase of oscillator \(i\); \(\omega_i\): its natural frequency'
+    - '\(A_{ij}\): 1 if \(i\) and \(j\) are coupled; every oscillator has 8 partners on average'
+    - '\(K\): coupling strength, 1 here'
+    - '\(\langle \cdot \rangle\): average over time and over runs'
+  simulation: >-
+    In the first network, identical oscillators are coupled in modules within modules, and similarity is averaged over the first 10 time units of 100 runs from random phases.
+    The paper instead takes a snapshot at each time and a fixed threshold.
+    In the second, oscillators with different natural frequencies sit on a ring, too weakly coupled to synchronise as a whole, and are followed once for 100 time units after settling.
+    Integration uses fixed steps of 0.05 (Euler).
+  look_for: Weighted links that fill blocks or a narrow band next to the diagonal. With unequal oscillators, small dense patches also appear far from the diagonal.
+  finite_size: >-
+    The averaging window decides what is seen: too short and all is noise, too long and everyone is in step.
+    With unequal oscillators, about a quarter of the units can end up outside the largest piece, because they drift alone or in small groups.
+  references:
+    - {cite: 'Arenas, A., Díaz-Guilera, A. & Pérez-Vicente, C. J. (2006). Synchronization reveals topological scales in complex networks. Physical Review Letters 96, 114102.', doi: 10.1103/PhysRevLett.96.114102}
+    - {cite: 'Arenas, A., Díaz-Guilera, A., Kurths, J., Moreno, Y. & Zhou, C. (2008). Synchronization in complex networks. Physics Reports 469, 93–153.', doi: 10.1016/j.physrep.2008.09.002}
+
+ising:
+  description: >-
+    A thousand small magnets sit on a grid, and each prefers to point the same way as its four neighbours while heat shakes it.
+    Their flips are recorded over time, and the 4000 pairs that flip together most are linked.
+    Near the critical temperature large patches turn over together; far above it only neighbours agree.
+    The network is a statistic of the dynamics and not the grid of couplings.
+  equations:
+    - 'E = -\sum_{\langle ij \rangle} s_i s_j, \qquad P(s) \propto e^{-E/T}'
+    - 'w_{ij} = \mathrm{corr}(s_i, s_j) \quad \text{for the 4000 largest}, \qquad T_c = \frac{2}{\ln(1 + \sqrt{2})}'
+  where:
+    - '\(s_i\): direction of magnet \(i\), +1 or −1; \(\langle ij \rangle\): pairs of neighbours on the grid'
+    - '\(E\): energy; \(T\): temperature, here 1 and 2.5 times \(T_c\)'
+    - '\(T_c\): critical temperature of the endless grid, about 2.27'
+  simulation: >-
+    The grid is 20 × 50 and wraps around.
+    It is first equilibrated with 400 cluster flips (Wolff), starting from all magnets aligned.
+    Then 2000 records are taken, one after each sweep of single-magnet updates.
+    The paper uses a 200 × 200 grid, a Metropolis rule in place of the heat bath used here, and a denser network.
+  look_for: The nodes lie on a grid with mostly short links. One network has dense patches where a region turned over together, and the other a haze of long links that are chance.
+  finite_size: >-
+    On 20 × 50 magnets the transition is smeared over several per cent in temperature.
+    The record is about as long as the slowest fluctuations near the critical point, so the dense patches there are single events and would be elsewhere in another run.
+    An endless record above the critical temperature would link just the four neighbours and four diagonals of each site.
+  references:
+    - {cite: 'Fraiman, D., Balenzuela, P., Foss, J. & Chialvo, D. R. (2009). Ising-like dynamics in large-scale functional brain networks. Physical Review E 79, 061922.', doi: 10.1103/PhysRevE.79.061922}
+    - {cite: 'Wolff, U. (1989). Collective Monte Carlo updating for spin systems. Physical Review Letters 62, 361–364.', doi: 10.1103/PhysRevLett.62.361}
+
+earthquake:
+  description: >-
+    Divide a seismic region into small cells and join each earthquake to the next one, wherever it strikes.
+    Cells on active faults are visited again and again and become hubs, and aftershocks send the path back and forth close to a large shock.
+    The network is one long walk through the region.
+  equations:
+    - '\lambda(t, \mathbf{x}) = \mu(\mathbf{x}) + \sum_{t_i < t} K 10^{\alpha m_i} \frac{g(\mathbf{x} - \mathbf{x}_i;\, m_i)}{(t - t_i + c)^{p}}'
+    - 'P(m) \propto 10^{-b m}, \qquad W_{uv} = \#\{\text{shock in } u \text{ followed by a shock in } v\}'
+  where:
+    - '\(\lambda\): rate of earthquakes at time \(t\) and place \(\mathbf{x}\); \(\mu\): steady background rate'
+    - '\(t_i, \mathbf{x}_i, m_i\): time, place and magnitude (above the smallest recorded) of earlier shocks'
+    - '\(K, \alpha\): number of aftershocks and its growth with magnitude, \(\alpha = 0.8\); \(c = 0.01\), \(p = 1.2\): decay in time; \(b = 1\)'
+    - '\(g\): spread of aftershocks around their parent, wider for larger shocks'
+  simulation: >-
+    The catalogue is simulated, not observed: an epidemic-type aftershock model with background shocks on 12 random faults.
+    The mean number of direct aftershocks per shock (the branching number) is 0.1 in the first network and 0.8 in the second.
+    The walk stops at the shock that opens the 1000th cell, after 4000 to 5000 shocks.
+    The cell size is set so that about 4000 different arrows have been used by then.
+    Two shocks in a row in one cell would make a self-loop and are left out.
+    The papers use three-dimensional cells and real catalogues; here the region is flat.
+  look_for: A few clusters of busy nodes along straight lines, joined by thick bundles of arrows, and many nodes on the outskirts with one arrow in and one out.
+  finite_size: >-
+    The degree distribution is broad, with largest degrees of 70 to 90, but one decade is not enough to call it a power law.
+    How broad it is depends on cell size and on the few strongest faults as well as on the aftershocks.
+  references:
+    - {cite: 'Abe, S. & Suzuki, N. (2004). Scale-free network of earthquakes. Europhysics Letters 65, 581–586.', doi: 10.1209/epl/i2003-10108-1}
+    - {cite: 'Ogata, Y. (1988). Statistical models for earthquake occurrences and residual analysis for point processes. Journal of the American Statistical Association 83, 9–27.', doi: 10.1080/01621459.1988.10478560}

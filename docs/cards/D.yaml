@@ -1,0 +1,264 @@
+eight_neighbour:
+  description: >-
+    Perfect repeating lattices in which every site has exactly eight neighbours.
+    There are many ways to do this: king's or knight's moves on a chessboard, stacked layers, a crystal cut into a block, a film or a wire, a cubic grid in four dimensions.
+    Every network here has the same degrees and the same number of links; what differs is the dimension and the shape of the box, and so how far apart the sites are.
+  equations:
+    - 'x \sim x + s, \qquad s \in \{\pm s_1, \pm s_2, \pm s_3, \pm s_4\}'
+    - '\left|\{y : d(x, y) \le r\}\right| \sim r^{D}'
+  where:
+    - '\(x\): position of a site, a vector of integers with periodic boundaries'
+    - '\(s_1, \dots, s_4\): the four step vectors that define the lattice; the body-centred lattice instead joins the corners and centres of cubes'
+    - '\(d(x, y)\): number of links on the shortest path; \(D\): dimension, 1 to 4'
+  simulation: >-
+    Twelve lattices in periodic boxes. The first seven, in order: king's moves on a 5 by 200 tube; king's moves on a 25 by 40 board; first and third neighbours on a square lattice; knight's moves; stacked triangular layers (10 by 10 by 10); body-centred cubic (two sites in each of 5 by 10 by 10 cells); four-dimensional cubic (5 by 5 by 5 by 8).
+    The last five have no triangles and get longer and thinner: the body-centred crystal as a bar (5 by 5 by 20 cells) and a film (2 by 10 by 25), knight's moves on an 8 by 125 tube, and the crystal as a ribbon (2 by 5 by 50) and a wire (2 by 2 by 125).
+    The longest distance in these grows from 20 to 125 links, against 10 in the block.
+    Nothing is random. The four-dimensional lattice is drawn as a flat shadow.
+  look_for: Clean diagonal stripes in the matrix, one per step direction, and a single spike in the degree distribution.
+  finite_size: With 1000 sites the four-dimensional box is only 5 to 8 sites wide, so growth with exponent 4 is never really visible. Where a box is only two cells wide, sites come in pairs or fours with exactly the same neighbours.
+  references:
+    - {cite: 'Conway, J. H. & Sloane, N. J. A. (1999). Sphere Packings, Lattices and Groups (3rd ed.). Springer.', doi: 10.1007/978-1-4757-6568-7}
+
+circulant:
+  description: >-
+    Nodes sit on a ring, and each is linked to the nodes at four fixed distances, clockwise and anticlockwise.
+    Every node sees exactly the same network.
+    The choice of distances decides everything: small steps give a long thin ring, spread-out steps give a compact network that is quick to cross.
+  equations:
+    - 'u \sim u \pm s_j \pmod{1000}, \qquad j = 1, \dots, 4'
+    - '\lambda_k = \sum_{j=1}^{4} 2\cos\!\left(\frac{2\pi k s_j}{1000}\right)'
+  where:
+    - '\(s_j\): the four step sizes'
+    - '\(\lambda_k\): eigenvalues of the adjacency matrix, \(k = 0, \dots, 999\); the largest is 8'
+  simulation: >-
+    Six step sets, in order of increasing spectral gap (8 minus the second-largest eigenvalue), from {1, 2, 3, 4} with a gap of 0.001 to {1, 311, 318, 449} with a gap of 1.4.
+    The last was the best of 20,000 random sets.
+    The first is the ring from which a small-world network starts.
+  look_for: Perfectly straight stripes parallel to the diagonal, wrapping round at the corners.
+  finite_size: Four step sizes make a network that is locally four-dimensional at best, so for much larger rings no choice of steps keeps the gap open. At 1000 nodes the best sets are already compact.
+  references:
+    - {cite: 'Boesch, F. & Tindell, R. (1984). Circulants and their connectivities. Journal of Graph Theory 8, 487–499.', doi: 10.1002/jgt.3190080406}
+
+watts_strogatz:
+  description: >-
+    Start from a ring in which everyone knows their eight nearest neighbours, then redirect a small share of the links to random strangers.
+    A handful of shortcuts is enough to make the whole network easy to cross, while neighbours of a node still mostly know each other.
+    The combination of short paths and high clustering is what "small world" came to mean.
+  equations:
+    - 'C(p) \approx \frac{3(k-2)}{4(k-1)}\,(1-p)^3 = \frac{9}{14}(1-p)^3'
+  where:
+    - '\(p\): share of links that are rewired'
+    - '\(k = 8\): links per node'
+    - '\(C\): clustering, the chance that two neighbours of a node are linked'
+  simulation: >-
+    Each link keeps its near end and, with probability \(p\), its far end moves to a random node that is not already a neighbour.
+    Ten values of \(p\), evenly spread on a log scale from 1/4000 (about one shortcut in the whole network) to 1.
+  look_for: A dark line along the diagonal of the matrix with a dusting of isolated dots that thickens through the sweep.
+  finite_size: Below about one rewired link per network nothing happens. Even with every link rewired it is not a fully random network, since every node keeps at least four links.
+  references:
+    - {cite: "Watts, D. J. & Strogatz, S. H. (1998). Collective dynamics of 'small-world' networks. Nature 393, 440–442.", doi: 10.1038/30918}
+    - {cite: 'Barrat, A. & Weigt, M. (2000). On the properties of small-world network models. The European Physical Journal B 13, 547–560.', doi: 10.1007/s100510050067}
+
+newman_watts:
+  description: >-
+    A small world made by addition instead of rewiring: the ring stays whole and random shortcuts are laid on top.
+    Because nothing is removed the network can never fall apart, which makes it easier to analyse.
+  equations:
+    - '4000 = 1000\, r + n_{\mathrm{short}}'
+  where:
+    - '\(r\): reach of the ring, the number of neighbours on each side'
+    - '\(n_{\mathrm{short}}\): number of random shortcuts'
+  simulation: >-
+    With 4000 links in total the reach fixes the number of shortcuts, so there are only three networks: reach 3 with 1000 shortcuts, reach 2 with 2000, reach 1 with 3000.
+    Repeated shortcuts are redrawn.
+  look_for: A thin unbroken line on the diagonal of the matrix over an even speckle.
+  finite_size: At this density there are always many shortcuts, so the interesting regime with only a few cannot be reached. The Watts–Strogatz family covers it.
+  references:
+    - {cite: 'Newman, M. E. J. & Watts, D. J. (1999). Renormalization group analysis of the small-world network model. Physics Letters A 263, 341–346.', doi: 10.1016/S0375-9601(99)00757-4}
+
+lattice_rewired:
+  description: >-
+    The small-world recipe applied to lattices of two, three and four dimensions.
+    The more dimensions a lattice has the shorter its paths already are, and the less the shortcuts change.
+  equations:
+    - 'L \sim N^{1/D} \;\longrightarrow\; \ln N'
+  where:
+    - '\(L\): typical path length, without and then with enough shortcuts'
+    - '\(D\): dimension of the lattice, 2, 3 or 4'
+    - '\(N = 1000\): number of nodes'
+  simulation: >-
+    Three eight-neighbour lattices (king's moves on 25 by 40, body-centred cubic, four-dimensional cubic), each rewired lightly (about 1% of links) and heavily (about 15%).
+    One end of each rewired link stays and the other goes to a random node.
+  look_for: Broken stripes in the matrix, set in a faint even dust.
+  finite_size: Paths in the four-dimensional lattice are already short at this size, so light rewiring there is hard to notice.
+  references:
+    - {cite: 'Newman, M. E. J. & Watts, D. J. (1999). Scaling and percolation in the small-world network model. Physical Review E 60, 7332–7342.', doi: 10.1103/PhysRevE.60.7332}
+    - {cite: "Watts, D. J. & Strogatz, S. H. (1998). Collective dynamics of 'small-world' networks. Nature 393, 440–442.", doi: 10.1038/30918}
+
+kleinberg:
+  description: >-
+    People live on a grid, know their four neighbours, and have a couple of distant acquaintances who are more likely to be near than far.
+    Kleinberg asked when a message can find its way to a stranger if everyone only passes it to the contact closest to the target.
+    The answer is a single value of the exponent, equal to the dimension of the grid: with shorter or longer shortcuts than that, short paths may exist but nobody can find them.
+  equations:
+    - 'P(u \to v) \propto d(u, v)^{-\alpha}'
+    - '\alpha_c = 2'
+  where:
+    - '\(d(u, v)\): city-block distance between two grid points'
+    - '\(\alpha\): how strongly near contacts are preferred, from 0 (no preference) to 4 (almost all local)'
+    - '\(\alpha_c\): the value at which greedy forwarding is fast, the dimension of the grid'
+  simulation: >-
+    A 25 by 40 square grid with 2000 links, plus two long-range contacts per node, 2000 more.
+    Two changes from the paper: the grid wraps round, and long-range contacts are undirected, which keeps the total at 4000 links.
+    A contact who is already a neighbour is redrawn.
+  look_for: A regular grid overlaid with links whose typical length shrinks from the first network to the last; in the matrix, dust that gathers towards the diagonal.
+  finite_size: The advantage of the special exponent grows with size and is slight here. Networks with nearby exponents look alike.
+  references:
+    - {cite: 'Kleinberg, J. M. (2000). Navigation in a small world. Nature 406, 845.', doi: 10.1038/35022643}
+
+long_range_percolation:
+  description: >-
+    A ring in which any two nodes may also be linked directly, with a probability that falls as a power of their distance.
+    When the fall is slow the network is compact; when it is steep only local links survive and the ring is long again.
+    In between, a few links of every length coexist.
+  equations:
+    - 'P(u \sim v) = 1 - \exp\!\left(-\beta\, d(u,v)^{-s}\right), \qquad d(u, v) > 1'
+  where:
+    - '\(d(u, v)\): distance along the ring; nodes at distance 1 are always linked'
+    - '\(s\): how quickly the probability falls, 0.4 to 3.9'
+    - '\(\beta\): sets the number of links'
+  simulation: >-
+    The 1000 ring links are fixed and the other 3000 are drawn from the formula conditioned on their number, so \(\beta\) never has to be chosen.
+    For large networks the diameter is bounded for \(s<1\), grows like a power of \(\ln N\) for \(1<s<2\), and in proportion to \(N\) for \(s>2\).
+  look_for: A chord diagram whose long chords thin out from one network to the next; in the matrix, a glow around the diagonal that narrows.
+  finite_size: The change at \(s = 2\) is smeared out, and a few long links survive well above it.
+  references:
+    - {cite: 'Benjamini, I. & Berger, N. (2001). The diameter of long-range percolation clusters on finite cycles. Random Structures & Algorithms 19, 102–111.', doi: 10.1002/rsa.1022}
+
+diluted_lattice:
+  description: >-
+    Take a lattice with many neighbours per site and knock out links, or whole sites, at random until eight neighbours are left on average.
+    The geometry of the crystal survives, but every site now has a different number of links.
+    This is percolation, the mathematics of whether a fluid can find a way through a porous rock.
+  equations:
+    - 'P(k) = \binom{z}{k}\, q^k (1-q)^{z-k}, \qquad q = \frac{8}{z}'
+  where:
+    - '\(z\): neighbours per site in the full lattice, 12 to 40'
+    - '\(q\): share of the links, or of the sites, that is kept'
+    - '\(k\): degree'
+  simulation: >-
+    Links removed: a ring of reach 20 (z = 40); a triangular lattice with second neighbours (12); a square lattice with 5 by 5 neighbourhoods (24); face-centred cubic (12).
+    Sites removed: a triangular lattice with third neighbours (18), face-centred cubic (12), and the four-dimensional checkerboard lattice (24).
+    When links are removed exactly 4000 are kept. When sites are removed exactly 1000 are kept, and the draw is repeated until the link count is within 0.25% of 4000.
+  look_for: Lattice stripes in the matrix that are ragged and grainy instead of solid, with a rounded hump of degrees around 8.
+  finite_size: At eight links per node all of these are far from falling apart, which would take a further cut to about two, so no critical behaviour is on show.
+  references:
+    - {cite: 'Broadbent, S. R. & Hammersley, J. M. (1957). Percolation processes. I. Crystals and mazes. Mathematical Proceedings of the Cambridge Philosophical Society 53, 629–641.', doi: 10.1017/S0305004100032680}
+
+quasicrystal:
+  description: >-
+    Patterns that are ordered but never repeat, with symmetries that no ordinary crystal can have, such as fivefold.
+    They can be tiled with a few kinds of rhombus.
+    Here the corners of the tiles are the nodes, and all four corners of each tile are linked to one another.
+  equations:
+    - 'x \cdot e_j + \gamma_j \in \mathbb{Z}, \qquad e_j = (\cos \tfrac{\pi j}{n}, \sin \tfrac{\pi j}{n})'
+    - 'K_j(x) = \lceil x \cdot e_j + \gamma_j \rceil, \qquad \mathrm{vertex} = \sum_j K_j(x)\, e_j'
+  where:
+    - '\(e_j\): the \(n\) directions of a set of parallel lines, \(n = 4, 5, 7\)'
+    - '\(\gamma_j\): random offsets of the lines'
+    - '\(K_j(x)\): which gap between the lines of family \(j\) contains the point \(x\); every region between lines becomes one corner of the tiling, and every crossing one tile'
+  simulation: >-
+    De Bruijn's multigrid method, giving 8-, 10- and 14-fold patterns; the 10-fold one is of Penrose's type.
+    A patch cut out with open edges would have too few links, so periodic approximants are used: the line directions are turned very slightly (by about 2%) until the pattern closes on itself with about 1000 corners.
+    The natural sizes are 1000, 1002 and 1000; the two surplus corners nearest the middle are removed.
+    Linking both diagonals of each tile is our choice, to reach four links per node; the usual network has only the sides.
+  look_for: Flower-like rosettes in the drawing, and almost only even degrees, from 6 to 16.
+  finite_size: Being periodic, an approximant contains some local arrangements that a perfect quasicrystal does not. The three patterns differ mainly in how broad the degrees are.
+  references:
+    - {cite: "de Bruijn, N. G. (1981). Algebraic theory of Penrose's non-periodic tilings of the plane. I. Indagationes Mathematicae (Proceedings) 84, 39–52.", doi: 10.1016/1385-7258(81)90016-0}
+    - {cite: 'Entin-Wohlman, O., Kléman, M. & Pavlovitch, A. (1988). Penrose tiling approximants. Journal de Physique 49, 587–598.', doi: 10.1051/jphys:01988004904058700}
+
+bond_switched:
+  description: >-
+    How do you make glass out of a crystal without cutting any atom loose?
+    Swap links locally, over and over: two neighbouring atoms exchange one partner each.
+    Every atom keeps its number of links, but the regular pattern is gradually lost.
+  equations:
+    - '(a\text{--}b,\; c\text{--}d) \;\longrightarrow\; (a\text{--}c,\; b\text{--}d) \quad \text{where } b\text{--}c \text{ are linked}'
+    - 'P(\mathrm{accept}) = \min\!\left(1, e^{-\Delta E / T}\right), \qquad E = \sum_{u \sim v} \lvert x_u - x_v \rvert^2'
+  where:
+    - '\(a, b, c, d\): a chain of linked atoms'
+    - '\(x_u\): position of atom \(u\); lengths are in units of the nearest-neighbour distance'
+    - '\(T\): temperature, about 0.15 to 7.5'
+  simulation: >-
+    The Wooten–Winer–Weaire switch, applied to a body-centred cubic lattice (eight links per site) for 60 attempts per link at five temperatures.
+    This is a simplification: the original works on silicon (four links per atom), lets the atoms move after each switch, and uses a realistic elastic energy. Here atoms stay put and the energy is just the squared link length.
+  look_for: A single spike of degrees like a perfect lattice, but blurred stripes in the matrix that dissolve as the sweep goes on.
+  finite_size: At the highest temperature links reach across the whole box, and the network approaches a random regular graph.
+  references:
+    - {cite: 'Wooten, F., Winer, K. & Weaire, D. (1985). Computer Generation of Structural Models of Amorphous Si and Ge. Physical Review Letters 54, 1392–1395.', doi: 10.1103/PhysRevLett.54.1392}
+
+polycrystal:
+  description: >-
+    Most metals are not one crystal but many small ones, each turned a different way, meeting at seams.
+    Inside a grain the network is a perfect lattice. Along the seams atoms are squeezed together or pulled apart and have too many or too few neighbours.
+    The more grains, the more of the network is seam.
+  equations:
+    - 'u \sim v \iff \lvert x_u - x_v \rvert < r_c'
+  where:
+    - '\(x_u\): position of atom \(u\) in a periodic box'
+    - '\(r_c\): cutoff, chosen to give 4000 links; about 1.9 lattice spacings in two dimensions'
+  simulation: >-
+    Random seeds divide the box into Voronoi cells, each filled with a lattice at a random angle.
+    Atoms closer than 0.75 spacings are thinned to one, and all are jiggled slightly.
+    The spacing is reduced until exactly 1000 atoms fit.
+    Three networks are square lattices with 2, 12 and about 80 grains; the last is a body-centred cubic crystal with 8 grains.
+  look_for: Patches of regular grid at different angles in the drawing, and one block per grain along the diagonal of the matrix.
+  finite_size: With 80 grains there are only about a dozen atoms in each, and the result is closer to a glass than to a crystal.
+  references:
+    - {cite: 'Hirel, P. (2015). Atomsk: A tool for manipulating and converting atomic data files. Computer Physics Communications 197, 212–219.', doi: 10.1016/j.cpc.2015.07.012}
+    - {cite: 'Read, W. T. & Shockley, W. (1950). Dislocation Models of Crystal Grain Boundaries. Physical Review 78, 275–289.', doi: 10.1103/PhysRev.78.275}
+
+oriented_lattice:
+  description: >-
+    One street plan, six ways to make every street one-way.
+    Robbins showed that a town can always be made one-way without stranding anyone, as long as no single street is a bridge.
+    Whether you can actually get back depends on the rule: alternating streets and closed tours always work, a downhill rule never does.
+  equations:
+    - 'k^{\mathrm{in}}_u = k^{\mathrm{out}}_u = 4 \quad \text{(same way, alternating, tours)}'
+    - 'u \to v \;\text{if}\; h_u > h_v \quad \text{(downhill)}'
+  where:
+    - '\(k^{\mathrm{in}}_u, k^{\mathrm{out}}_u\): streets entering and leaving junction \(u\)'
+    - '\(h_u\): height of a random smooth landscape'
+  simulation: >-
+    King's moves on a 20 by 50 board that wraps round, 4000 streets.
+    Rules, in order: all the same way; neighbouring parallel streets alternate; streets follow a flow with counter-rotating vortices; streets follow random closed walks that use each street once; coin flips; downhill.
+    The six networks are the same if the arrows are ignored.
+  look_for: A perfect grid with eight streets at each junction. Only the arrows tell the networks apart, so compare the in- and out-degrees and the loops.
+  finite_size: The board is narrow enough that going round it in one direction is a short trip.
+  references:
+    - {cite: 'Robbins, H. E. (1939). A Theorem on Graphs, with an Application to a Problem of Traffic Control. The American Mathematical Monthly 46, 281–283.', doi: 10.2307/2303897}
+
+percolation_cluster:
+  description: >-
+    Water pushes slowly into rock that is full of oil. At every moment it enters the easiest pore next to where it already is, and nothing else moves.
+    Without anyone tuning anything, the wet region ends up exactly at the edge of falling apart: full of holes of all sizes, with long arms joined by narrow necks.
+    Here each wet pore is a node, linked to the wet pores within its reach.
+  equations:
+    - '\text{next pore} = \arg\min_{x \in \partial C} r_x'
+    - 'M(R) \sim R^{D}, \qquad D = \tfrac{91}{48} \approx 1.90 \text{ in the plane}, \quad D \approx 2.52 \text{ in space}'
+  where:
+    - '\(C\): the wet region; \(\partial C\): dry pores that touch it'
+    - '\(r_x\): resistance of pore \(x\), a random number'
+    - '\(M(R)\): number of wet pores within distance \(R\); \(D\): fractal dimension'
+  simulation: >-
+    Invasion percolation without trapping, stopped at 1000 pores. In order: compact growth on a cubic lattice, where every pore at the edge is equally likely to be next (Eden growth, for contrast); invasion of a cubic lattice; of a square lattice; of a square lattice where nearby pores have similar resistance; and along a pipe 10 pores round.
+    A cluster at the threshold has only two or three neighbouring pores per pore, or about four if pores touch over a longer range, never eight. So the water spreads between nearest neighbours but the links have a longer reach: 12 to 36 fixed steps, all of which change the sum of the coordinates by an odd number.
+    That rule is ours. It forbids triangles, and the reach was chosen so that clusters have close to 4000 links; clusters more than 0.5% off are redrawn.
+  look_for: A ragged island with lakes and peninsulas in the drawing, or a long speckled strip, and no triangles at all. In the matrix, bursts of growth show as clumps along the diagonal.
+  finite_size: The planar clusters are only about 50 to 100 pores across, so holes are seen over little more than one decade of sizes, and the longer reach of the links bridges the narrowest gaps. The compact one is a ball only roughly, since its surface is ragged and nearly a fifth of its core is still empty.
+  references:
+    - {cite: 'Wilkinson, D. & Willemsen, J. F. (1983). Invasion percolation: a new form of percolation theory. Journal of Physics A: Mathematical and General 16, 3365–3376.', doi: 10.1088/0305-4470/16/14/028}
+    - {cite: 'Knackstedt, M. A., Sahimi, M. & Sheppard, A. P. (2000). Invasion percolation with long-range correlations: First-order phase transition and nonuniversal scaling properties. Physical Review E 61, 4920–4934.', doi: 10.1103/PhysRevE.61.4920}
+    - {cite: 'Eden, M. (1961). A two-dimensional growth process. Proceedings of the Fourth Berkeley Symposium on Mathematical Statistics and Probability 4, 223–239.', no_doi: the proceedings have no DOIs}

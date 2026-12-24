@@ -1,0 +1,310 @@
+gnp:
+  description: >-
+    The simplest random network: every pair of nodes is equally likely to be linked, and nothing else is specified.
+    Degrees are close to Poisson, there are almost no triangles, and any two nodes are only a few steps apart.
+    It is the zero point against which structure is measured.
+  equations:
+    - 'P(u \sim v) = p, \qquad p = \frac{8}{N-1}'
+    - 'P(k) \approx \frac{e^{-8}\, 8^k}{k!}'
+  where:
+    - '\(p\): probability that a pair of nodes is linked'
+    - '\(N = 1000\): number of nodes'
+    - '\(k\): degree, the number of links of a node'
+  simulation: >-
+    Drawn with exactly 4000 links, that is \(G(n,p)\) conditioned on its number of links, which is the uniform model \(G(n,m)\).
+    The three networks are statistically identical: they show how much two draws from one model differ.
+  look_for: A featureless ball, an evenly speckled matrix, and a narrow single-humped degree distribution centred on 8.
+  finite_size: The clustering coefficient is about 0.008 rather than zero, so some triangles occur by chance.
+  references:
+    - {cite: 'Gilbert, E. N. (1959). Random Graphs. The Annals of Mathematical Statistics 30, 1141–1144.', doi: 10.1214/aoms/1177706098}
+    - {cite: 'Erdős, P. & Rényi, A. (1959). On random graphs. I. Publicationes Mathematicae Debrecen 6, 290–297.', doi: 10.5486/PMD.1959.6.3-4.12, doi_year: 2022}
+
+random_regular:
+  description: >-
+    Every node has exactly eight neighbours, and among all such networks each is equally likely.
+    It is as uniform as a lattice node by node, yet has no geometry: seen from any node the network branches like a tree until it closes on itself.
+    Random regular graphs are excellent expanders, meaning that no large group of nodes is poorly connected to the rest.
+  equations:
+    - 'k_u = 8 \quad \text{for every } u'
+    - '\lambda_2 \lesssim 2\sqrt{7} \approx 5.29'
+  where:
+    - '\(k_u\): degree of node \(u\)'
+    - '\(\lambda_2\): second-largest eigenvalue of the adjacency matrix; the largest is 8'
+  simulation: Stubs are paired at random and unsuitable pairs are redrawn (the Steger–Wormald algorithm in networkx), which is asymptotically uniform. The three networks differ only in the random draw.
+  look_for: A single spike in the degree distribution, but no pattern at all in the drawing or the matrix.
+  finite_size: Uniformity over all regular graphs holds only asymptotically for this algorithm.
+  references:
+    - {cite: 'Bollobás, B. (1980). A Probabilistic Proof of an Asymptotic Formula for the Number of Labelled Regular Graphs. European Journal of Combinatorics 1, 311–316.', doi: 10.1016/S0195-6698(80)80030-8}
+
+config_powerlaw:
+  description: >-
+    Choose how many links each node has, then connect the link ends at random.
+    Here the degrees follow a power law, so most nodes have a few links and a few hubs have hundreds.
+    Anything else the network shows, such as short paths or hubs avoiding each other, follows from the degrees alone.
+  equations:
+    - 'P(k) \propto k^{-\gamma}'
+    - 'P(u \sim v) \approx \frac{k_u k_v}{2m}'
+  where:
+    - '\(k_u\): degree of node \(u\)'
+    - '\(\gamma\): degree exponent, from about 2.2 (dominated by hubs) to 3.7 (nearly homogeneous)'
+    - '\(m = 4000\): number of links'
+  simulation: >-
+    A sample from a continuous power law is scaled and rounded so that the degrees add up to exactly 8000, with no degree above 333.
+    A simple graph with those degrees is built and randomised by ten swap attempts per link, which keeps every degree.
+  look_for: Dark edges along the top and left of the matrix, where the hubs are, fading smoothly to an even speckle.
+  finite_size: The tail spans little more than a decade, so exponents 0.2 apart cannot be told apart from one network. Fixing the mean degree makes the smallest degree depend on the exponent.
+  references:
+    - {cite: 'Molloy, M. & Reed, B. (1995). A critical point for random graphs with a given degree sequence. Random Structures & Algorithms 6, 161–180.', doi: 10.1002/rsa.3240060204}
+    - {cite: 'Newman, M. E. J., Strogatz, S. H. & Watts, D. J. (2001). Random graphs with arbitrary degree distributions and their applications. Physical Review E 64, 026118.', doi: 10.1103/PhysRevE.64.026118}
+
+config_lognormal:
+  description: >-
+    The same construction as the power-law configuration model, but with lognormal degrees.
+    These are broad, with clear hubs, yet have a typical scale.
+    Many networks once called scale-free are described about as well by a lognormal.
+  equations:
+    - '\ln k \sim \mathcal{N}(\mu, \sigma^2)'
+  where:
+    - '\(k\): degree'
+    - '\(\sigma\): spread of the log-degrees, 0.3 to 1.3; \(\mu\) is set by the mean degree of 8'
+  simulation: Lognormal values are scaled and rounded to add up to 8000, then wired at random as in the power-law case.
+  look_for: A smooth fade from the top left corner of the matrix, and a degree distribution that bends downwards on log–log axes.
+  finite_size: With the largest spreads this is hard to tell from a power law with an exponent near 2.5.
+  references:
+    - {cite: 'Newman, M. E. J., Strogatz, S. H. & Watts, D. J. (2001). Random graphs with arbitrary degree distributions and their applications. Physical Review E 64, 026118.', doi: 10.1103/PhysRevE.64.026118}
+    - {cite: 'Broido, A. D. & Clauset, A. (2019). Scale-free networks are rare. Nature Communications 10, 1017.', doi: 10.1038/s41467-019-08746-5}
+
+config_bimodal:
+  description: >-
+    Only two kinds of node: a small set of hubs that all have the same high degree, and many ordinary nodes that all have the same low degree.
+    Networks like this turn out to resist both random failure and targeted attack well.
+  equations:
+    - 'k_u \in \{k_{\mathrm{low}}, k_{\mathrm{high}}\}'
+  where:
+    - '\(k_{\mathrm{low}}\): degree of an ordinary node, 4 or 6'
+    - '\(k_{\mathrm{high}}\): degree of a hub, 16 to 204, chosen so that the network has 4000 links'
+  simulation: Between 16 and 200 hubs. The degrees are fixed and the wiring is random given the degrees.
+  look_for: Two separate spikes in the degree distribution, and a sharp dark band along two sides of the matrix.
+  finite_size: With only 16 hubs, the hub-to-hub part of the matrix is a small sample.
+  references:
+    - {cite: 'Paul, G., Tanizawa, T., Havlin, S. & Stanley, H. E. (2004). Optimization of robustness of complex networks. The European Physical Journal B 38, 187–191.', doi: 10.1140/epjb/e2004-00112-3}
+
+chung_lu:
+  description: >-
+    Each node has a weight, and two nodes are linked with probability proportional to the product of their weights.
+    A node's weight is its expected degree, so degrees are right on average but fluctuate.
+    It is the soft version of the configuration model.
+  equations:
+    - 'P(u \sim v) = \frac{w_u w_v}{\sum_i w_i}'
+    - 'w_i \propto \left(\tfrac{i}{N}\right)^{-1/(\gamma-1)}'
+  where:
+    - '\(w_u\): expected degree of node \(u\)'
+    - '\(\gamma\): exponent of the expected degrees, 2.4 to 3.8'
+    - '\(i = 1, \dots, N\): rank of the node, largest weight first'
+  simulation: >-
+    Weights are a fixed power law, capped at \(\sqrt{8000} \approx 89\) so that no probability exceeds 1.
+    The links are drawn conditioned on there being exactly 4000.
+  look_for: Like a wired-up list of hubs but blurred, with a few nodes left with no link at all.
+  finite_size: The cap at 89 cuts the tail, so hubs are much smaller than in the hard version at the same exponent. This is also what makes the two distinguishable.
+  references:
+    - {cite: 'Chung, F. & Lu, L. (2002). The average distances in random graphs with given expected degrees. Proceedings of the National Academy of Sciences 99, 15879–15882.', doi: 10.1073/pnas.252631999}
+
+directed_config:
+  description: >-
+    Every node is given a number of incoming and a number of outgoing links, and the ends are matched at random.
+    What matters is how the two are paired: whether the nodes that receive most also send most, send least, or neither.
+    That pairing controls how easily something can spread through the network.
+  equations:
+    - 'P(k^{\mathrm{in}}) \propto (k^{\mathrm{in}})^{-\gamma}'
+    - '\ln k^{\mathrm{out}} \sim \mathcal{N}(\mu, 0.8^2)'
+  where:
+    - '\(k^{\mathrm{in}}, k^{\mathrm{out}}\): numbers of incoming and outgoing links'
+    - '\(\gamma\): exponent of the in-degrees, 2.2 to 3.2'
+  simulation: >-
+    In-degrees and out-degrees each add up to 4000. Their rank correlation is set to about 0.95, 0.5, 0 or −0.95.
+    Self-links and repeated links are removed by swapping ends, then the network is randomised by degree-preserving swaps.
+  look_for: Dark columns on the left of the matrix are the popular nodes. The top rows are also dark if popular nodes send many links, and pale if they send few.
+  finite_size: Every node has at least one incoming and one outgoing link, because degrees are rounded up from a continuous law.
+  references:
+    - {cite: 'Newman, M. E. J., Strogatz, S. H. & Watts, D. J. (2001). Random graphs with arbitrary degree distributions and their applications. Physical Review E 64, 026118.', doi: 10.1103/PhysRevE.64.026118}
+
+degree_correlated:
+  description: >-
+    The networks have similar degree sequences, but differ in who is linked to whom.
+    Pairs of links are swapped, always so as to bring nodes of similar degree together, or always to keep them apart.
+    At one extreme hubs link to hubs and form a core; at the other hubs link only to poorly connected nodes.
+  equations:
+    - 'r = \frac{\sum_{(u,v)} (k_u - \mu)(k_v - \mu)}{\sum_{(u,v)} (k_u - \mu)^2}'
+  where:
+    - '\(r\): degree assortativity, from −0.95 to 0.98 here'
+    - '\(k_u\): degree of node \(u\)'
+    - '\(\mu\): mean degree at the end of a link'
+    - 'Sums run over links, each counted in both directions'
+  simulation: >-
+    Seven networks have lognormal degrees between 2 and 60, one has only the degrees 5 and 20, one only 4 and 12, and one has 4, 6, 8, 10 and 12.
+    They are wired at random, then rewired two links at a time.
+    Xulvi-Brunet and Sokolov mix ordered swaps with random ones; here only swaps that move \(r\) towards its target are accepted, and rewiring stops at the target.
+  look_for: With nodes sorted by degree, the matrix darkens along the diagonal, or along the opposite curve, instead of only at the hub corner.
+  finite_size: Strong positive values pull the hubs into a dense clump, which also raises clustering.
+  references:
+    - {cite: 'Xulvi-Brunet, R. & Sokolov, I. M. (2004). Reshuffling scale-free networks: From random to assortative. Physical Review E 70, 066102.', doi: 10.1103/PhysRevE.70.066102}
+    - {cite: 'Newman, M. E. J. (2002). Assortative Mixing in Networks. Physical Review Letters 89, 208701.', doi: 10.1103/PhysRevLett.89.208701}
+
+clustered_config:
+  description: >-
+    A random network with a chosen number of triangles.
+    Every node gets some ordinary link ends and some triangle corners; the ends are paired and the corners are grouped in threes, all at random.
+    It has real clustering but no groups, no space and no growth.
+  equations:
+    - 'k_u = s_u + 2 t_u'
+    - 'C = \frac{3 \times \text{triangles}}{\text{connected triples}} = \frac{\sum_u t_u}{\sum_u \binom{k_u}{2}}'
+  where:
+    - '\(s_u\): number of ordinary links of node \(u\)'
+    - '\(t_u\): number of triangles that node \(u\) is a corner of'
+    - '\(C\): clustering coefficient expected from the planted triangles'
+  simulation: Both numbers are Poisson. The share of links that belong to planted triangles rises from 0.1 to 1. Draws are repeated until the network has exactly 4000 links. Overlapping links are merged.
+  look_for: It looks like a plain random ball; only the triangle count gives it away.
+  finite_size: At mean degree 8 non-overlapping triangles can bring the clustering only to about 0.12.
+  references:
+    - {cite: 'Newman, M. E. J. (2009). Random Graphs with Clustering. Physical Review Letters 103, 058701.', doi: 10.1103/PhysRevLett.103.058701}
+
+ergm:
+  description: >-
+    Networks are given a score that rewards some patterns, and are drawn with probability that grows exponentially with the score.
+    Here having friends in common is rewarded, and having many links is either discouraged or encouraged.
+    This is the standard statistical model of social networks, and a cousin of the Ising model of magnetism.
+  equations:
+    - 'P(G) \propto \exp\!\left[\theta \, v(G; \tau) + \eta \sum_u \ln k_u!\right]'
+    - 'v(G; \tau) = e^{\tau} \sum_{(u,v)} \left[1 - (1 - e^{-\tau})^{p_{uv}}\right]'
+  where:
+    - '\(G\): the network, with exactly 4000 links'
+    - '\(p_{uv}\): number of neighbours that the linked nodes \(u\) and \(v\) share'
+    - '\(\theta\): reward for shared neighbours, 0.4 to 2'
+    - '\(\tau = 0.7\): how fast the reward for further shared neighbours fades'
+    - '\(\eta\): −1 discourages hubs, 0.3 encourages them'
+    - '\(k_u\): degree of node \(u\)'
+  simulation: >-
+    Metropolis sampling from a random start: a link is moved to an empty pair with the usual acceptance rule, 480,000 times.
+    The number of links is held at 4000, which avoids the sudden jump between empty and complete networks that such models are known for.
+    The degree term is ours; the shared-partner term is the published one.
+  look_for: More triangles than chance would give, spread evenly through a network without visible groups.
+  finite_size: Where hubs are encouraged, stronger rewards would collapse the links into one dense clump.
+  references:
+    - {cite: 'Snijders, T. A. B., Pattison, P. E., Robins, G. L. & Handcock, M. S. (2006). New Specifications for Exponential Random Graph Models. Sociological Methodology 36, 99–153.', doi: 10.1111/j.1467-9531.2006.00176.x}
+
+random_intersection:
+  description: >-
+    Nodes join groups at random, and two nodes are linked if they share at least one.
+    Think of people linked by belonging to the same clubs.
+    The network is a pile of overlapping cliques, so it has many triangles although nobody chose a friend of a friend.
+  equations:
+    - 'u \sim v \iff S_u \cap S_v \neq \varnothing'
+    - 'C \approx \frac{1}{d}'
+  where:
+    - '\(S_u\): the set of groups that node \(u\) belongs to'
+    - '\(d\): number of groups per node, 2 to 10'
+    - '\(C\): clustering coefficient, for groups of equal popularity'
+  simulation: >-
+    Each node picks \(d\) of the groups. The number of groups is set so that the mean degree is 8.
+    In one network groups differ widely in popularity; there the clustering formula does not apply.
+    Draws are repeated until the number of links is within 1% of 4000.
+  look_for: High clustering with a narrow degree distribution, and no large-scale structure.
+  finite_size: For ten groups per node most groups have only one or two members, and the network approaches a plain random graph.
+  references:
+    - {cite: 'Karoński, M., Scheinerman, E. R. & Singer-Cohen, K. B. (1999). On Random Intersection Graphs: The Subgraph Problem. Combinatorics, Probability and Computing 8, 131–159.', doi: 10.1017/S0963548398003459}
+
+dot_product:
+  description: >-
+    Every node has a hidden vector of traits.
+    The more two vectors point the same way, and the longer they are, the more likely a link.
+    Directions act like interests and lengths like sociability.
+  equations:
+    - 'P(u \sim v) \propto \mathbf{x}_u \cdot \mathbf{x}_v'
+  where:
+    - '\(\mathbf{x}_u\): hidden vector of node \(u\), with non-negative entries, in 1, 2, 3 or 5 dimensions'
+  simulation: >-
+    Directions come from a Dirichlet distribution, which puts most nodes near one of the axes when its concentration is small, and lengths from a beta distribution.
+    The network has exactly 4000 links. Nodes are sorted by their strongest trait.
+  look_for: Soft-edged dark squares along the diagonal of the matrix, one for each trait.
+  finite_size: At mean degree 8 the hidden vectors cannot be recovered well from the network.
+  references:
+    - {cite: 'Young, S. J. & Scheinerman, E. R. (2007). Random Dot Product Graph Models for Social Networks. Lecture Notes in Computer Science 4863, 138–149.', doi: 10.1007/978-3-540-77004-6_11}
+
+graphon:
+  description: >-
+    Nodes sit at random points of a line from 0 to 1, and a smooth function says how likely two positions are to be linked.
+    Such functions are the limits of ever larger dense networks, so this is as general as a random network without other structure can be.
+    Here five functions are used, each of which shows directly in the matrix.
+  equations:
+    - 'P(u \sim v) \propto W(x_u, x_v), \qquad x_u \sim \mathrm{Uniform}(0, 1)'
+  where:
+    - '\(x_u\): hidden position of node \(u\)'
+    - '\(W\): a symmetric function on the unit square: a band around a ring, \(1 - \max(x, y)\), \((x - y)^2\), a sine pattern, or a saddle'
+  simulation: Exactly 4000 links are drawn with probabilities proportional to \(W\). Nodes are sorted by position.
+  look_for: A smooth grey picture in the matrix, with no sharp edges.
+  finite_size: Graphon theory is about dense networks; at 0.8% density each network is a sparse sample of its function.
+  references:
+    - {cite: 'Lovász, L. & Szegedy, B. (2006). Limits of dense graph sequences. Journal of Combinatorial Theory, Series B 96, 933–957.', doi: 10.1016/j.jctb.2006.05.002}
+
+fitness_threshold:
+  description: >-
+    Every node has a random fitness, and two nodes are linked if their fitnesses add up to more than a threshold.
+    With exponential fitness this gives a power-law degree distribution without any growth or preference for the popular.
+    The fittest node is linked to almost everyone, and every node's neighbours include those of all less fit nodes.
+  equations:
+    - 'u \sim v \iff x_u + x_v > z'
+    - 'P(k) \propto k^{-2} \quad \text{for exponential fitness}'
+    - 'P(u \sim v) = \frac{1}{1 + e^{-(x_u + x_v - z)/T}} \quad \text{(smooth version)}'
+  where:
+    - '\(x_u\): fitness of node \(u\), exponential or gamma distributed'
+    - '\(z\): threshold, set to give exactly 4000 links'
+    - '\(T\): smoothing, 0 for a sharp threshold, otherwise 0.5 or 1'
+    - '\(k\): degree'
+  simulation: The threshold is lowered until 4000 pairs are linked. In the smooth version logistic noise is added to each pair first.
+  look_for: The matrix is a solid dark corner bounded by a clean curve, or the same with a fuzzy boundary.
+  finite_size: The exponent 2 describes the hubs; about half of the nodes have fewer than three links.
+  references:
+    - {cite: 'Caldarelli, G., Capocci, A., De Los Rios, P. & Muñoz, M. A. (2002). Scale-Free Networks from Varying Vertex Intrinsic Fitness. Physical Review Letters 89, 258702.', doi: 10.1103/PhysRevLett.89.258702}
+
+onion:
+  description: >-
+    Hubs link mainly to hubs, middling nodes to middling nodes, and poorly connected nodes to each other, layer around layer.
+    Among all networks with the same degrees, those shaped like this hold together best when the hubs are attacked first.
+    The structure was discovered by improving networks step by step, and later turned into this direct recipe.
+  equations:
+    - 'P(G) \propto \prod_{(u,v) \in G} \frac{1}{1 + a\,|s_u - s_v|}'
+  where:
+    - '\(G\): any simple network with the given degrees'
+    - '\(s_u\): layer of node \(u\); nodes with the lowest degree are in layer 0, and each higher degree that occurs is one layer further in'
+    - '\(a\): how strongly links prefer to stay within a layer, 0.3 to 10'
+  simulation: >-
+    Power-law degrees with exponents 2.4 to 3.4, at least 2 and at most 120, are wired at random.
+    Pairs of links then swap ends with the Metropolis rule, 60 attempts per link, until the network is a sample from the formula above.
+    Wu and Holme join link ends directly with the same factor as an acceptance probability; that procedure tends to get stuck on the last few ends.
+  look_for: With nodes sorted by degree, the matrix has a dark corner and a dark band along the diagonal. Hubs form one dense core.
+  finite_size: The largest degrees occur once each, so each of the innermost layers is a single node and hubs cannot keep to their own layer.
+  references:
+    - {cite: 'Wu, Z.-X. & Holme, P. (2011). Onion structure and network robustness. Physical Review E 84, 026106.', doi: 10.1103/PhysRevE.84.026106}
+    - {cite: 'Schneider, C. M., Moreira, A. A., Andrade, J. S., Havlin, S. & Herrmann, H. J. (2011). Mitigation of malicious attacks on networks. Proceedings of the National Academy of Sciences 108, 3838–3841.', doi: 10.1073/pnas.1009440108}
+
+lattice_scale_free:
+  description: >-
+    Every site of a lattice is told how many links it should have, and the numbers follow a power law.
+    Each site then links to the nearest sites that still have room.
+    The result has hubs, like a scale-free network, but only short links, like a map: a hub is a site that dominates its surroundings.
+  equations:
+    - 'P(k) \propto k^{-\gamma}'
+    - 'r(k) = A\, k^{1/d}'
+  where:
+    - '\(k\): number of links a site wants, from 3 to 150'
+    - '\(\gamma\): degree exponent, 2.5 or 3.2'
+    - '\(r(k)\): how far a site may look for partners'
+    - '\(d\): dimension of the lattice, 1 or 2; \(A\): reach, 1.5 or 3'
+  simulation: >-
+    The lattice is a ring of 1000 sites or a grid of 25 by 40 that wraps round at the edges.
+    Sites take their turn in random order and link to the nearest sites that are not yet full.
+    Some hubs run out of partners within reach, so 1 to 7% of the wanted links are missing; the wanted numbers are scaled up until about 4000 links result.
+  look_for: Hubs whose links fan out evenly over their own neighbourhood and nowhere else.
+  finite_size: The largest hubs reach across a good part of the lattice, which shortens distances. Hubs crowd each other out, so the largest degrees are smaller than wanted.
+  references:
+    - {cite: 'Rozenfeld, A. F., Cohen, R., ben-Avraham, D. & Havlin, S. (2002). Scale-Free Networks on Lattices. Physical Review Letters 89, 218701.', doi: 10.1103/PhysRevLett.89.218701}

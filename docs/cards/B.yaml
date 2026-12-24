@@ -1,0 +1,434 @@
+barabasi_albert:
+  description: >-
+    The network grows one node at a time, and each newcomer prefers to link to nodes that already have many links.
+    The rich get richer, so a few of the earliest nodes become hubs while most nodes keep the four links they arrived with.
+    Growth and preference together give a power-law degree distribution without anything being tuned.
+  equations:
+    - 'P(t \to u) = \frac{k_u}{\sum_v k_v}'
+    - 'P(k) \to \frac{2m(m+1)}{k(k+1)(k+2)} \sim k^{-3}'
+    - 'k_u(t) \approx m \sqrt{t/t_u}'
+  where:
+    - '\(k_u\): current degree of node \(u\)'
+    - '\(m = 4\): links brought by each new node'
+    - '\(t_u\): time at which node \(u\) arrived'
+  simulation: >-
+    Starts from nine nodes that are all linked; the other 991 nodes each bring four links to four different nodes, which gives exactly 4000 links.
+    At this density the model has nothing left to vary, so the three networks are repeats of each other.
+    Compared with a start from five nodes, the nine-node start makes the nine largest hubs about 10 per cent bigger in total; the rest of the degree distribution is unchanged.
+  look_for: Nodes are ordered by age, and the matrix is darkest along the top and left edges, fading smoothly. Nobody has fewer than four links.
+  finite_size: The largest hub has about 100 links, so the power law spans little more than one decade.
+  references:
+    - {cite: 'Barabási, A.-L. & Albert, R. (1999). Emergence of Scaling in Random Networks. Science 286, 509–512.', doi: 10.1126/science.286.5439.509}
+
+price:
+  description: >-
+    New papers cite old ones, and a paper that has been cited often is more likely to be cited again.
+    A constant is added to the count so that uncited papers have a chance as well.
+    The smaller the constant, the more the citations pile up on a few early papers.
+    This model came more than twenty years before the undirected version became famous.
+  equations:
+    - 'P(t \to u) = \frac{q_u + a}{\sum_v (q_v + a)}'
+    - 'P(q) \sim q^{-\gamma}, \qquad \gamma = 2 + \frac{a}{m}'
+  where:
+    - '\(q_u\): citations received so far by paper \(u\) (in-degree)'
+    - '\(a\): initial attractiveness, 0.25 to 16; Price used 1'
+    - '\(m = 4\): citations made by each new paper'
+  simulation: >-
+    Nine papers that cite all their predecessors, then 991 papers with four citations each to different older papers.
+    Dorogovtsev, Mendes and Samukhin solved the model for any constant \(a\); with \(a = m\) and directions ignored it is the Barabási–Albert model.
+    The undirected version with a shifted degree is the same process, so it is not a separate family here.
+  look_for: Everything lies below the diagonal, because links only go back in time. Columns on the far left are dark, and darker when the favoured nodes are fewer.
+  finite_size: For the smallest constants a hub is linked by almost half of all later nodes, and since it can be linked only once by each, the tail is cut there. Exponents above about 4 cannot be told from an exponential.
+  references:
+    - {cite: 'Price, D. J. de Solla (1976). A general theory of bibliometric and other cumulative advantage processes. Journal of the American Society for Information Science 27, 292–306.', doi: 10.1002/asi.4630270505}
+    - {cite: 'Dorogovtsev, S. N., Mendes, J. F. F. & Samukhin, A. N. (2000). Structure of Growing Networks with Preferential Linking. Physical Review Letters 85, 4633–4636.', doi: 10.1103/PhysRevLett.85.4633}
+
+nonlinear_pa:
+  description: >-
+    Newcomers again prefer well-linked nodes, but the preference need not be proportional to the degree.
+    If it grows more slowly than the degree, hubs stay modest and the power law disappears.
+    If it grows faster, the leaders run away and in the end nearly every new node links to the same few.
+    The scale-free network is the knife edge between the two.
+  equations:
+    - 'P(t \to u) \propto k_u^{\alpha}'
+    - '\alpha < 1: \quad P(k) \sim k^{-\alpha} \exp\left(-c\, k^{1-\alpha}\right)'
+  where:
+    - '\(k_u\): degree of node \(u\)'
+    - '\(\alpha\): strength of the preference, 0.2 to 2; 1 is proportional'
+    - '\(c\): a constant that depends on \(\alpha\) and on the number of links per new node'
+  simulation: >-
+    Four links per new node, from a seed of nine linked nodes.
+    The published theory has one link per new node; with four, the runaway for large \(\alpha\) puts four or so nodes at the centre instead of one, because the four links of a node must go to different nodes.
+  look_for: From an evenly graded matrix to one with a few solid lines along the top and left and almost nothing else.
+  finite_size: The crossover at \(\alpha = 1\) is smooth here. Between about 0.8 and 1.2 the networks are hard to tell from proportional preference, so only one of the seven, at 1.15, lies there.
+  references:
+    - {cite: 'Krapivsky, P. L., Redner, S. & Leyvraz, F. (2000). Connectivity of Growing Random Networks. Physical Review Letters 85, 4629–4632.', doi: 10.1103/PhysRevLett.85.4629}
+
+fitness:
+  description: >-
+    Each node is born with a fitness, and new links are won in proportion to degree times fitness.
+    A fit latecomer can overtake older nodes, so age no longer decides who is a hub.
+    If very fit nodes are rare enough, the fittest one ends up holding a finite share of all links, a transition that is mathematically the same as Bose–Einstein condensation.
+  equations:
+    - 'P(t \to u) = \frac{\eta_u k_u}{\sum_v \eta_v k_v}'
+    - 'k_u(t) \sim \left(t/t_u\right)^{\eta_u / C}, \qquad \int \frac{\rho(\eta)\, \eta}{C - \eta}\, d\eta = 1'
+    - '\rho(\eta) = (\lambda + 1)(1 - \eta)^{\lambda}'
+  where:
+    - '\(\eta_u\): fitness of node \(u\), between 0 and 1'
+    - '\(k_u\), \(t_u\): degree and arrival time of node \(u\)'
+    - '\(\rho\): distribution of fitness; \(\lambda = 0\) is uniform and larger \(\lambda\) makes fit nodes rarer'
+    - '\(C\): a constant fixed by the integral; it exists only for \(\lambda < 1\)'
+  simulation: >-
+    Four links per new node from nine linked nodes, with \(\lambda\) = 0, 1.5, 3 and 8; the last three are above the threshold.
+    The papers treat uniform fitness and the general condition for condensation; the power-law form of \(\rho\) and its threshold \(\lambda = 1\) are worked out from that condition for this collection.
+    The recorded degree exponent is \(1 + C\), without the logarithmic correction found for uniform fitness.
+  look_for: Some dark rows and columns lie well inside the matrix instead of all at its old edge. Hubs arrived at various times.
+  finite_size: Condensation cannot be seen as a sharp transition. Above the threshold, which node wins depends on the few fittest ones, so networks with the same parameters differ a lot.
+  references:
+    - {cite: 'Bianconi, G. & Barabási, A.-L. (2001). Competition and multiscaling in evolving networks. Europhysics Letters 54, 436–442.', doi: 10.1209/epl/i2001-00260-6}
+    - {cite: 'Bianconi, G. & Barabási, A.-L. (2001). Bose-Einstein Condensation in Complex Networks. Physical Review Letters 86, 5632–5635.', doi: 10.1103/PhysRevLett.86.5632}
+
+ageing:
+  description: >-
+    Nodes attract links in proportion to their degree, but the appeal changes with age.
+    If it fades slowly, hubs are smaller; if it fades fast, no hubs form, and each node links only to those that came just before it.
+    The network then becomes a long chain in time.
+    If age is instead an asset, the oldest nodes take nearly everything.
+  equations:
+    - 'P(t \to u) \propto k_u\, (t - t_u)^{-\alpha}'
+    - '\gamma = 1 + 1/\beta \quad (\alpha < 1)'
+  where:
+    - '\(k_u\): degree of node \(u\)'
+    - '\(t - t_u\): age of node \(u\)'
+    - '\(\alpha\): rate at which appeal fades, −1.5 to 3.5; negative values favour the old'
+    - '\(\beta\): growth exponent, \(k_u \sim (t/t_u)^{\beta}\) for old nodes, which solves an integral equation'
+  simulation: >-
+    Four links per new node from nine linked nodes; the paper has one link per new node, which does not change the exponent.
+    \(\beta\) is found by solving the paper's equation numerically, and is recorded for \(\alpha\) below 0.9.
+  look_for: As ageing gets stronger the matrix concentrates on its diagonal, and the drawing turns from a ball into a worm.
+  finite_size: The power law should vanish at \(\alpha = 1\), but already at 0.8 the exponent is about 8, which no network of this size can show.
+  references:
+    - {cite: 'Dorogovtsev, S. N. & Mendes, J. F. F. (2000). Evolution of networks with aging of sites. Physical Review E 62, 1842–1845.', doi: 10.1103/PhysRevE.62.1842}
+
+local_world:
+  description: >-
+    A newcomer rarely knows the whole network.
+    Here it first meets a random handful of nodes, and only among those does it prefer the well-linked ones.
+    With a small handful the choice is almost random and hubs stay small; with a large one, ordinary preferential attachment returns.
+  equations:
+    - 'P(t \to u) = \frac{k_u}{\sum_{v \in L_t} k_v} \quad \text{for } u \in L_t'
+  where:
+    - '\(L_t\): the local world of node \(t\), a random set of existing nodes'
+    - '\(|L_t|\): its size, 5 or 50'
+    - '\(k_u\): degree of node \(u\)'
+  simulation: Four links per new node from nine linked nodes. While fewer nodes exist than the local world holds, all of them are in it.
+  look_for: A smooth gradient from the old corner of the matrix to the young one, between that of random and that of proportional attachment. The largest degree is about 40 or about 90.
+  finite_size: These networks sit on a line between two other models, and single networks of this size are easily confused with either, or with sublinear preference.
+  references:
+    - {cite: 'Li, X. & Chen, G. (2003). A local-world evolving network model. Physica A: Statistical Mechanics and its Applications 328, 274–286.', doi: 10.1016/S0378-4371(03)00604-6}
+
+homophilic_pa:
+  description: >-
+    People link to those who are popular, and also to those who are like themselves.
+    There are two groups, and a link is accepted more or less readily depending on whether it crosses between them.
+    When like attracts like, a minority is short of links; when opposites attract, the minority supplies most of the hubs.
+  equations:
+    - 'P(t \to u) = \frac{h_{ut}\, k_u}{\sum_v h_{vt}\, k_v}'
+    - 'h_{ut} = h \text{ within a group}, \quad 1 - h \text{ between groups}'
+  where:
+    - '\(k_u\): degree of node \(u\)'
+    - '\(h\): homophily, either 0.05 (opposites attract) or 0.95 (like attracts like); 0.5 would be neutral'
+  simulation: >-
+    Four links per new node from nine linked nodes. For each value of \(h\) there is one network with a minority of exactly 20 per cent and one with two equal groups, in random order of arrival.
+    The degree exponents that theory predicts for the two groups are given with the parameters.
+  look_for: If like attracts like, the drawing splits into two balls, each with its own hubs. If opposites attract, nearly every link crosses between the groups and triangles are rare. The matrix, which is ordered by age, shows no blocks until it is sorted by group.
+  finite_size: When opposites attract, the few minority hubs fill up, and the minority's share of links falls a few per cent short of the theory for large networks.
+  references:
+    - {cite: 'Karimi, F., Génois, M., Wagner, C., Singer, P. & Strohmaier, M. (2018). Homophily influences ranking of minorities in social networks. Scientific Reports 8, 11077.', doi: 10.1038/s41598-018-29405-7}
+
+uniform_attachment:
+  description: >-
+    The network grows, but newcomers have no preference: each links to four older nodes picked at random.
+    Older nodes still collect more links, simply because they have been around longer.
+    Growth alone gives an exponential degree distribution, not a power law.
+  equations:
+    - 'P(t \to u) = \frac{1}{t}'
+    - 'P(K \ge k) = \left(\frac{m}{m+1}\right)^{k-m}'
+    - 'k_u(t) \approx m\,(1 + \ln(t/t_u))'
+  where:
+    - '\(t\): number of nodes present'
+    - '\(m = 4\): links brought by each new node'
+    - '\(k\): degree'
+    - '\(t_u\): time at which node \(u\) arrived'
+  simulation: >-
+    Four links per new node from nine linked nodes. This is the control that Barabási, Albert and Jeong called model A.
+    Callaway and co-workers studied a related model in which each step adds a node and, separately, a link between two random nodes.
+    There is no parameter left at this density, so the three networks are repeats.
+  look_for: A mild gradient from the old corner of the matrix to the young one, no hubs beyond about 40 links, and a straight line when the degree distribution is drawn on a logarithmic vertical axis only.
+  finite_size: It differs clearly from a random graph, but only subtly from preferential attachment restricted to a small sample of nodes.
+  references:
+    - {cite: 'Barabási, A.-L., Albert, R. & Jeong, H. (1999). Mean-field theory for scale-free random networks. Physica A: Statistical Mechanics and its Applications 272, 173–187.', doi: 10.1016/S0378-4371(99)00291-5}
+    - {cite: 'Callaway, D. S., Hopcroft, J. E., Kleinberg, J. M., Newman, M. E. J. & Strogatz, S. H. (2001). Are randomly grown graphs really random? Physical Review E 64, 041902.', doi: 10.1103/PhysRevE.64.041902}
+
+holme_kim:
+  description: >-
+    Preferential attachment makes hubs but few triangles.
+    Here a newcomer that has just linked to a node often links to one of that node's neighbours as well, which closes a triangle.
+    One probability sets how clustered the network is, while the power-law degrees stay the same.
+  equations:
+    - 'P(t \to u) = \frac{k_u}{\sum_v k_v} \quad \text{(first link)}'
+    - 'P(\text{triad step}) = p_t \quad \text{(each further link)}'
+    - 'P(k) \sim k^{-3}'
+  where:
+    - '\(k_u\): degree of node \(u\)'
+    - '\(p_t\): probability that a further link goes to a random neighbour of the last node chosen by preference, 0.3 to 1'
+  simulation: >-
+    Four links per new node, so up to three triad steps each. If every neighbour is already linked, a preferential step is made instead, as in the paper.
+    The paper starts from unlinked nodes; here the start is nine linked nodes.
+  look_for: Hubs of about 100 links as in plain preferential attachment, but with many small triangles; at the top of the range the drawing starts to show lobes.
+  finite_size: Hubs create some triangles anyway (clustering of about 0.03), so a triad probability much below 0.3 would be hard to see.
+  references:
+    - {cite: 'Holme, P. & Kim, B. J. (2002). Growing scale-free networks with tunable clustering. Physical Review E 65, 026107.', doi: 10.1103/PhysRevE.65.026107}
+
+copying:
+  description: >-
+    The author of a new web page looks at an existing page and copies some of its links, replacing the others with links of their own choice.
+    Nobody looks at popularity, but a page that is linked often is copied often, so popularity feeds itself.
+    Because whole sets of links are copied, many pages point to the same few targets.
+  equations:
+    - 'P(\text{link } i \text{ is random}) = \alpha, \qquad P(\text{link } i \text{ is copied}) = 1 - \alpha'
+    - 'P(q) \sim q^{-\gamma}, \qquad \gamma = \frac{2-\alpha}{1-\alpha}'
+  where:
+    - '\(\alpha\): probability that a link is chosen at random instead of copied, 0.05 to 0.8'
+    - '\(q\): links received (in-degree)'
+  simulation: >-
+    Each new page picks one older page at random as its prototype and sends four links.
+    A random link that repeats another one is drawn again.
+    The seed is nine pages that each link to the next four around a circle, so that every page has four links to copy.
+  look_for: All links go back in time, onto a dark left edge. With much copying the drawing falls into groups that share the same targets.
+  finite_size: The distribution of links received is that of cumulative advantage with a constant, so only the shared targets give the copying away. When little is random, the nine seed pages hold most links.
+  references:
+    - {cite: 'Kumar, R., Raghavan, P., Rajagopalan, S., Sivakumar, D., Tomkins, A. & Upfal, E. (2000). Stochastic models for the Web graph. Proceedings 41st Annual Symposium on Foundations of Computer Science, 57–65.', doi: 10.1109/SFCS.2000.892065}
+
+enhanced_redirection:
+  description: >-
+    A new node aims at a random node but may be passed on to one of that node's parents, the older nodes it linked to when it arrived.
+    The more links the parent has, the more certain the redirection.
+    This small local rule is enough to create several giant hubs, each holding a sizeable share of the network, while almost everyone else has the fewest links possible.
+  equations:
+    - 'P(\text{redirect to parent}) = 1 - b^{-\lambda}'
+    - 'N_k \sim N^{\nu - 1} k^{-\nu}, \qquad 1 < \nu < 2'
+  where:
+    - '\(b\): current degree of the parent'
+    - '\(\lambda\): strength of the effect, 0.3 to 1.5; at 0 nothing is redirected'
+    - '\(N_k\): number of nodes of degree \(k\)'
+    - '\(\nu\): exponent of the distribution in the original model with one link per node'
+  simulation: >-
+    The paper gives each new node one link, which makes a tree, and studies a version with two.
+    Here each new node makes four independent attempts under the one-link rule, and a node has four parents, one of which is picked at random.
+    This extension is ours, so no exponent is recorded.
+    The seed is nine nodes that each point to the next four around a circle.
+  look_for: A handful of hubs that share nearly all links and hardly any link between ordinary nodes. The matrix is almost empty apart from its edges.
+  finite_size: In the original model the hubs grow in proportion to the network, which one size cannot show. For the strongest redirection the hubs are simply the nine seed nodes.
+  references:
+    - {cite: 'Gabel, A., Krapivsky, P. L. & Redner, S. (2013). Highly dispersed networks by enhanced redirection. Physical Review E 88, 050802.', doi: 10.1103/PhysRevE.88.050802}
+    - {cite: 'Gabel, A., Krapivsky, P. L. & Redner, S. (2014). Highly dispersed networks generated by enhanced redirection. Journal of Statistical Mechanics: Theory and Experiment 2014, P04009.', doi: 10.1088/1742-5468/2014/04/P04009}
+
+random_walk_attachment:
+  description: >-
+    A new node drops a walker somewhere in the network and links to the nodes it finds along the way.
+    Walkers arrive at well-linked nodes more often, so preferential attachment appears although nobody ever measures a degree.
+    Short walks also land on neighbours of neighbours, which closes triangles.
+  equations:
+    - 'P(\text{walker at } u) \to \frac{k_u}{\sum_v k_v}'
+    - 'P(k) \sim k^{-3}'
+  where:
+    - '\(k_u\): degree of node \(u\)'
+    - '\(\ell\): steps between two marked nodes, 1, 2 or 3 here'
+  simulation: >-
+    The walk starts at a random node; the node reached after every \(\ell\) steps is marked until four different nodes are marked, and the new node links to them.
+    Starts from nine linked nodes.
+  look_for: Hubs of about 100 links. With one step per mark there are many triangles and the drawing has lobes; with two there are almost none beyond chance.
+  finite_size: Clustering depends on whether \(\ell\) is odd or even, which only the shortest walks show. With two steps, or with four and more, the network cannot be told from plain preferential attachment; the longer walks are left out for that reason.
+  references:
+    - {cite: 'Saramäki, J. & Kaski, K. (2004). Scale-free networks generated by random walkers. Physica A: Statistical Mechanics and its Applications 341, 80–86.', doi: 10.1016/j.physa.2004.04.110}
+
+forest_fire:
+  description: >-
+    A new node links to one random node, then to some of that node's contacts, then to some of theirs, like a fire that spreads until it dies out.
+    Most fires stay small, but a few burn through much of the network.
+    The result has heavy-tailed degrees, many triangles and dense knots, and in larger networks the number of links grows faster than the number of nodes.
+  equations:
+    - 'E[x] = \frac{p}{1-p}, \qquad E[y] = \frac{rp}{1-rp}'
+  where:
+    - '\(x, y\): numbers of outgoing and incoming links that the fire follows from a burning node, both geometrically distributed'
+    - '\(p\): forward burning probability'
+    - '\(r\): backward burning ratio, 0 to 1.4'
+  simulation: >-
+    For each \(r\) the value of \(p\) is the one that gives 4000 links in the median (from 0.77 down to 0.28), found beforehand by simulation.
+    The network is then redrawn until it has 4000 links within 1 per cent, which takes about ten draws.
+  look_for: Links go back in time only. Whole rows of the matrix are dark, because some nodes arrived with a very large fire, and the drawing is a dense heart with long thin rays.
+  finite_size: Densification and the shrinking diameter are statements about growth, which a single snapshot cannot show.
+  references:
+    - {cite: 'Leskovec, J., Kleinberg, J. & Faloutsos, C. (2007). Graph evolution: Densification and shrinking diameters. ACM Transactions on Knowledge Discovery from Data 1, 2.', doi: 10.1145/1217299.1217301}
+
+jackson_rogers:
+  description: >-
+    A newcomer meets a few strangers at random, and then meets some of the strangers' friends.
+    Meeting friends of friends favours people who are already well known, whereas meeting strangers does not.
+    The mix of the two decides whether popularity is spread like a power law or falls off fast, and it also creates triangles.
+  equations:
+    - 'F(q) = 1 - \left(\frac{rm}{q + rm}\right)^{1+r}'
+    - 'r = \frac{p_r m_r}{p_n m_n}, \qquad m = p_r m_r + p_n m_n = 4'
+  where:
+    - '\(F(q)\): share of nodes that were named at most \(q\) times'
+    - '\(m_r, m_n\): strangers, and friends of strangers, met by each newcomer'
+    - '\(p_r, p_n\): probabilities of linking to someone met in each way'
+    - '\(r\): links made to strangers for each link made through friends, 1/9 to 9'
+  simulation: >-
+    Three networks link to everyone met, in proportions 1:3, 2:2 and 3:1. Two meet four strangers and four friends and link to each with a probability; these are redrawn until the count is 4000 within 1 per cent.
+    The tail exponent of the links received is \(2 + r\).
+    The seed is nine people who each name the next four around a circle.
+  look_for: Links go back in time only. The left edge is dark if most links come through friends, and pale if they go to strangers. Meeting a single stranger gives visible clumps.
+  finite_size: The distribution of links received is the same as for cumulative advantage with a constant of \(4r\). Only the triangles differ, and these are few when four strangers are met.
+  references:
+    - {cite: 'Jackson, M. O. & Rogers, B. W. (2007). Meeting Strangers and Friends of Friends: How Random Are Social Networks? American Economic Review 97, 890–915.', doi: 10.1257/aer.97.3.890}
+
+duplication_divergence:
+  description: >-
+    Genes are copied by accident, and at first the copy's protein binds the same partners as the original.
+    Later some of these partners are lost.
+    Repeating this builds a network with hubs, because a protein with many partners is likely to gain another whenever one of them is copied.
+    Nodes that share an ancestor go on sharing partners.
+  equations:
+    - 'L_{n+1} = L_n \left(1 + \frac{2(1-q)}{n}\right) + p \quad \text{(on average)}'
+  where:
+    - '\(L_n\): number of links when there are \(n\) nodes'
+    - '\(q\): probability that a shared partner is lost'
+    - '\(p\): probability that the copy is linked to its original'
+  simulation: >-
+    Starts from two linked nodes. In the first three networks only the copy loses links, it never joins its original, and a copy left with no link does not count (Ispolatov and co-workers); these have no triangles.
+    In the other five the lost link is taken from the original or the copy with equal chance, and \(p\) runs from 0.55 to 1 (Vázquez and co-workers).
+    \(q\) is set so that the median number of links is 4000.
+    The number of links varies widely between runs, however large the network, so each network is redrawn until it has 4000 within 1 per cent: these are typical members at this density, not a fair sample of the model.
+    Networks in which more than a tenth of the nodes fell away were also redrawn.
+  look_for: Tufts of nodes that all hang on the same partners, and dense clumps joined by thin bridges. In the matrix, scattered dark specks with no edge or diagonal pattern.
+  finite_size: The start matters for ever. One early copy or loss can shape the whole network, so networks with equal parameters look quite different.
+  references:
+    - {cite: 'Vázquez, A., Flammini, A., Maritan, A. & Vespignani, A. (2003). Modeling of Protein Interaction Networks. Complexus 1, 38–44.', doi: 10.1159/000067642}
+    - {cite: 'Ispolatov, I., Krapivsky, P. L. & Yuryev, A. (2005). Duplication-divergence model of protein interaction network. Physical Review E 71, 061911.', doi: 10.1103/PhysRevE.71.061911}
+
+node_deletion:
+  description: >-
+    New nodes arrive and prefer well-linked ones, but at the same time randomly chosen nodes vanish together with their links.
+    The faster nodes vanish, the thinner the tail of the degree distribution.
+    When losses nearly balance arrivals the power law is gone, although the preference never changed.
+  equations:
+    - '\langle k \rangle = \frac{2c}{1+r}'
+    - '\gamma = \frac{3 - r}{1 - r}'
+  where:
+    - '\(r\): nodes removed for each node added: 0.25, 0.5, 0.75 or 0.95'
+    - '\(c\): links brought by each new node; 5, 6, 7 or on average 7.8, which keeps the mean degree at 8'
+    - '\(\gamma\): degree exponent for a growing network, \(r < 1\)'
+  simulation: >-
+    Starts from nine linked nodes and runs until 1000 nodes are alive, which takes up to 20,000 arrivals.
+    In the last network each new node brings 7 or 8 links at random. Redrawn until the count is 4000 within 1 per cent.
+  look_for: Unlike other growing networks, some nodes have fewer links than any newcomer brings, even none. The gradient with age in the matrix fades as turnover rises.
+  finite_size: The exponents are 3.7, 5, 9 and 41, and only the first leaves a visible tail. With fast turnover the network is close to a random graph with slightly broad degrees.
+  references:
+    - {cite: 'Moore, C., Ghoshal, G. & Newman, M. E. J. (2006). Exact solutions for models of evolving networks with addition and deletion of nodes. Physical Review E 74, 036121.', doi: 10.1103/PhysRevE.74.036121}
+
+merging:
+  description: >-
+    A random node absorbs one of its neighbours and takes over its links, like a company buying a competitor.
+    A new node with a few random links then appears.
+    Nobody prefers hubs, yet repeated mergers create them, and the degree distribution settles into a power law.
+  equations:
+    - 'k_{uv} = k_u + k_v - 2 - n_{uv}'
+  where:
+    - '\(k_u, k_v\): degrees of the two linked nodes that merge'
+    - '\(n_{uv}\): neighbours they had in common; a doubled link counts once'
+  simulation: >-
+    In the first network the size stays at 1000: it starts as a random graph, runs for 40 mergers per node, and stops at the first moment at which it has exactly 4000 links.
+    In the others the network grows from nine nodes, with 0.2, 1 or 4 extra new nodes per merger, and is redrawn until the count fits within 1 per cent.
+    New nodes bring a uniformly distributed whole number of links whose mean, 2.35 to 3.52, was chosen beforehand to give 4000 links.
+    The paper does not state the range of that number or its start network, so these are our choices. The merged node keeps the older node's place in the order.
+  look_for: The oldest nodes form a dense dark corner in the matrix, and a ring of isolated or barely attached nodes surrounds a compact core in the drawing.
+  finite_size: The paper reports exponents of 2.2 to 2.4 without growth, but one network of this size shows only a broad tail up to about 150.
+  references:
+    - {cite: 'Kim, B. J., Trusina, A., Minnhagen, P. & Sneppen, K. (2005). Self organized scale-free networks from merging and regeneration. The European Physical Journal B 43, 369–372.', doi: 10.1140/epjb/e2005-00065-y}
+
+deactivation:
+  description: >-
+    Only a few nodes are active at any time, and each new node links to all of them.
+    It then becomes active itself, and one active node retires for good, usually one with few links.
+    A node that stays active long becomes a hub, but only for its own era, so the network is a chain of overlapping cliques.
+    Sending a small share of links elsewhere turns the chain into a small world.
+  equations:
+    - 'P(u \text{ retires}) \propto \frac{1}{a + q_u}'
+    - 'P(q) \sim q^{-\gamma}, \qquad \gamma = 1 + \frac{a + m}{m + 1}'
+  where:
+    - '\(q_u\): links received by node \(u\)'
+    - '\(a\): 1.5, 4 or 12; a larger value makes retirement more even-handed'
+    - '\(m = 4\): number of active nodes, and links per new node'
+    - '\(\mu\): share of links that go to any node in proportion to its degree instead of to an active one, 0 to 0.35'
+  simulation: >-
+    Starts from four linked, active nodes, as in the papers, which gives 3990 links. The newcomer may retire at once.
+    Three networks have \(\mu = 0\) and differ in \(a\); three have \(a = 4\) and \(\mu = 0.01\), 0.08 and 0.35.
+    The paper's exponent \(2 + a/m\) holds for large \(m\). The formula above is our correction for small \(m\), checked against simulation, and is recorded only for \(\mu = 0\).
+  look_for: The matrix is a thin diagonal with straight spikes sticking out of it, one for each long-lived node. The drawing is a string of knots, or a loop once shortcuts appear.
+  finite_size: The distance between the ends of the chain varies strongly from run to run, because one node that stays active for hundreds of steps shortens it.
+  references:
+    - {cite: 'Klemm, K. & Eguíluz, V. M. (2002). Highly clustered scale-free networks. Physical Review E 65, 036123.', doi: 10.1103/PhysRevE.65.036123}
+    - {cite: 'Klemm, K. & Eguíluz, V. M. (2002). Growing scale-free networks with small-world behavior. Physical Review E 65, 057102.', doi: 10.1103/PhysRevE.65.057102}
+
+accelerated:
+  description: >-
+    In many real networks the number of links grows faster than the number of nodes.
+    Here every newcomer brings more links than the one before, and these go to nodes that already receive many.
+    The early nodes, few and poorly linked at first, end up collecting links from nearly everyone.
+  equations:
+    - 'm(t) = c_0\, t^{\alpha}'
+    - 'P(t \to u) \propto q_u + A'
+    - 'P(q) \sim q^{-\gamma}, \qquad \gamma = 1 + \frac{1}{1 + \alpha}'
+  where:
+    - '\(m(t)\): links added at step \(t\)'
+    - '\(\alpha\): acceleration, 0.1 to 1'
+    - '\(c_0\): set so that there are 4000 links in all'
+    - '\(q_u\): links received by node \(u\)'
+    - '\(A = 0.1\): attractiveness of a node without links'
+  simulation: >-
+    The paper leaves open where the new links come from; here they all come from the new node.
+    The number of links per step is rounded so that the running total follows the formula.
+    One arrow is sent to each target at most.
+  look_for: Links go back in time only. The lower rows of the matrix are fuller than the upper ones, nearly everything falls on a few dark columns, and most nodes receive nothing at all.
+  finite_size: >-
+    The exponent, between 1.5 and 1.9, belongs to much larger networks.
+    At this size a hub can receive at most 999 links and the first steps are left to chance, so the measured tail hardly changes with \(\alpha\).
+    What does change is how many links late nodes bring.
+  references:
+    - {cite: 'Dorogovtsev, S. N. & Mendes, J. F. F. (2001). Effect of the accelerating growth of communications networks on their structure. Physical Review E 63, 025101.', doi: 10.1103/PhysRevE.63.025101}
+
+simplicial_growth:
+  description: >-
+    The building block is not a link but a solid piece: five nodes that are all linked, the four-dimensional relative of the tetrahedron.
+    Each new node is glued onto one face of the structure and so completes a new piece.
+    Whether a face may be used once, may be used repeatedly, or becomes more attractive with use is called the flavour.
+    Hubs and triangles both arise without any preference for degree.
+  equations:
+    - 'P(\text{face } f) \propto e^{-\beta \epsilon_f}\,(1 + s\, n_f)'
+    - '\gamma = \frac{5}{2},\ \frac{7}{3},\ \frac{9}{4} \quad \text{for } s = -1, 0, 1 \quad (\beta = 0)'
+  where:
+    - '\(f\): a face, that is four nodes that are all linked'
+    - '\(n_f\): new nodes already glued to the face'
+    - '\(s\): flavour, −1, 0 or 1'
+    - '\(\epsilon_f\): sum of the energies of the four nodes; each energy is a random whole number from 0 to 9'
+    - '\(\beta\): inverse temperature, 0 in the first three networks and 0.25 in the others'
+    - '\(\gamma\): exponent of the degree distribution'
+  simulation: >-
+    Starts from one five-node piece, so there are 10 + 995 × 4 = 3990 links. The dimension is fixed at four because each new node then brings four links.
+    With flavour −1 and \(\beta = 0\) this is the random three-dimensional Apollonian network: each new node fills a randomly chosen empty tetrahedron, the space outside included, and links to its four corners.
+  look_for: Several large hubs with fans of nodes around them, joined into a branching shape, and many triangles. Nobody has fewer than four links.
+  finite_size: The three exponents are too close to tell apart. How often a face is used again separates the flavours, not the degree distribution.
+  references:
+    - {cite: 'Bianconi, G. & Rahmede, C. (2016). Network geometry with flavor: From complexity to quantum geometry. Physical Review E 93, 032315.', doi: 10.1103/PhysRevE.93.032315}

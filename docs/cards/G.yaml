@@ -1,0 +1,406 @@
+directed_scale_free:
+  description: >-
+    A web that grows one link at a time.
+    Sometimes a new page appears and links to a popular page, sometimes a page that links a lot links to a new one, and most often two existing pages become linked.
+    Because popularity breeds popularity, both the incoming and the outgoing links end up very unequally shared, and the two can be unequal to different degrees.
+  equations:
+    - 'P(\text{target} = w) \propto k^{\mathrm{in}}_w + \delta_{\mathrm{in}}, \qquad P(\text{source} = v) \propto k^{\mathrm{out}}_v + \delta_{\mathrm{out}}'
+    - '\gamma_{\mathrm{in}} = 1 + \frac{1 + \delta_{\mathrm{in}}(\alpha + \gamma)}{\alpha + \beta}, \qquad \gamma_{\mathrm{out}} = 1 + \frac{1 + \delta_{\mathrm{out}}(\alpha + \gamma)}{\beta + \gamma}'
+  where:
+    - '\(k^{\mathrm{in}}, k^{\mathrm{out}}\): numbers of incoming and outgoing links'
+    - '\(\alpha, \beta, \gamma\): probabilities that the next link comes from a new node, joins two old nodes, or goes to a new node; they add up to 1'
+    - '\(\delta_{\mathrm{in}}, \delta_{\mathrm{out}}\): a head start given to every node, 1.5 to 10; small values make hubs larger'
+    - '\(\gamma_{\mathrm{in}}, \gamma_{\mathrm{out}}\): exponents of the two degree distributions'
+  simulation: >-
+    Starts from a single node and stops at the 1000th.
+    The model makes self-links and repeated links; these are merged, which removes 4 to 16% of the links drawn, mostly between hubs.
+    The probability of a new node, \(\alpha + \gamma\), is set so that about 4000 distinct links are left, and runs are repeated until the count is within 1%.
+    The two head starts vary, and newcomers arrive with an outgoing link nine times in ten or one time in two.
+  look_for: Dark columns on the left of the matrix (popular pages) and dark rows at the top (pages that link to many), of unequal strength. The oldest nodes hold both.
+  finite_size: >-
+    The exponents are those of the endless process with repeated links kept.
+    Merging and the small size cut the tails, so the exponents cannot be read off one network.
+  references:
+    - {cite: 'Bollobás, B., Borgs, C., Chayes, J. & Riordan, O. (2003). Directed scale-free graphs. Proceedings of the Fourteenth Annual ACM-SIAM Symposium on Discrete Algorithms, 132–139.', no_doi: 'conference proceedings without a registered DOI'}
+
+random_dag:
+  description: >-
+    Nodes are placed in order of time, and each is told how many links it sends to earlier nodes and how many it receives from later ones.
+    Links are then matched at random, as far as the order allows, so no path ever returns to where it started.
+    How many links are open at any moment decides the shape: few open links make a long thin network, many make a short fat one.
+  equations:
+    - '\lambda_j = \sum_{i<j} k^{\mathrm{in}}_i - \sum_{i \le j} k^{\mathrm{out}}_i \ge 0'
+    - 'P(j \to i) = \frac{k^{\mathrm{in}}_i\, k^{\mathrm{out}}_j}{\mu_j} \prod_{l=i+1}^{j-1} \frac{\lambda_l}{\mu_l}, \qquad \mu_j = \lambda_j + k^{\mathrm{out}}_j'
+  where:
+    - '\(k^{\mathrm{in}}_i, k^{\mathrm{out}}_i\): numbers of links received and sent by node \(i\)'
+    - '\(\lambda_j\): number of links that pass over node \(j\); \(\mu_j\): number of open places when node \(j\) chooses'
+    - '\(P(j \to i)\): expected number of links from \(j\) to an earlier node \(i\)'
+  simulation: >-
+    The number of open links rises over the first nodes, stays at a constant value (the flux), and falls to zero at the end.
+    The flux is swept from about 40 to 1500.
+    Between the two ends every node sends as many links as it receives; the numbers are close to Poisson in four of the networks and lognormal in the other three.
+    Repeated links are avoided by choosing again, a small departure from uniform matching.
+  look_for: A matrix filled on one side of the diagonal only. The filled part is a thin band for some networks and a full triangle for others, with no structure inside it.
+  finite_size: With small flux, repeated choices are common and the matching is not quite uniform. With large flux, the build-up and run-down take a third of the nodes.
+  references:
+    - {cite: 'Karrer, B. & Newman, M. E. J. (2009). Random Acyclic Networks. Physical Review Letters 102, 128701.', doi: 10.1103/PhysRevLett.102.128701}
+    - {cite: 'Karrer, B. & Newman, M. E. J. (2009). Random graph models for directed acyclic networks. Physical Review E 80, 046110.', doi: 10.1103/PhysRevE.80.046110}
+
+directed_er:
+  description: >-
+    Every ordered pair of nodes is equally likely to be joined by an arrow, and nothing else is specified.
+    It is the zero point against which direction, hierarchy and reciprocity are measured.
+    Nearly all nodes can reach one another, because four outgoing links per node are ample.
+  equations:
+    - 'P(u \to v) = p = \frac{4000}{1000 \times 999}'
+  where:
+    - '\(p\): probability that a given arrow is present'
+  simulation: >-
+    Drawn with exactly 4000 arrows.
+    The three networks are statistically identical: they show how much two draws from one model differ.
+  look_for: An evenly speckled matrix on both sides of the diagonal, and narrow distributions of incoming and outgoing links centred on 4.
+  finite_size: About 2% of nodes receive no arrow and about 2% send none, so the strongly connected part holds about 96% of the nodes.
+  references:
+    - {cite: 'Karp, R. M. (1990). The transitive closure of a random digraph. Random Structures & Algorithms 1, 73–93.', doi: 10.1002/rsa.3240010106}
+
+citation_ageing:
+  description: >-
+    Papers appear one at a time and cite earlier ones.
+    A paper first picks something to cite according to its age, then often adds a paper connected to the one just picked, as authors do when they follow reference lists.
+    Ageing keeps citations local in time, and copying fills the network with triangles.
+  equations:
+    - 'P(i \text{ cites } j) \propto (i - j)^{\alpha}'
+  where:
+    - '\(i - j\): age of paper \(j\) when paper \(i\) is written, counted in papers'
+    - '\(\alpha\): ageing exponent, 0 (age does not matter), −1 or −2 (strong preference for recent papers)'
+    - '\(\beta\): probability, 0 to 0.99, that a further citation goes to a random neighbour of the paper last picked by age'
+  simulation: >-
+    Numbers of references are lognormal and add up to 4000; the original takes them from data.
+    If every neighbour of that paper has already been cited, the next citation is chosen by age.
+    The published fit to physics preprints is \(\alpha = -1\), \(\beta = 0.99\), which is the fifth network.
+  look_for: A matrix filled on one side of the diagonal. Strong ageing gives a sharp dark edge along the diagonal; copying gives many triangles.
+  finite_size: With no ageing, early papers collect many citations simply because they have been available longest.
+  references:
+    - {cite: 'Wu, Z.-X. & Holme, P. (2009). Modeling scientific-citation patterns and other triangle-rich acyclic networks. Physical Review E 80, 037101.', doi: 10.1103/PhysRevE.80.037101}
+
+trophic_coherence:
+  description: >-
+    A food web is put together species by species.
+    Each new species eats one existing species at random, and then others that sit at a similar height in the food chain, strictly or loosely.
+    Strict choice gives clean floors, with energy climbing one floor at a time; loose choice gives omnivores that eat from every floor.
+  equations:
+    - 's_v = 1 + \frac{1}{k^{\mathrm{in}}_v} \sum_{u \to v} s_u, \qquad s_v = 1 \text{ if } k^{\mathrm{in}}_v = 0'
+    - 'P(v \text{ eats } u) \propto \exp\!\left(-\frac{|s_u - s_w|}{T}\right)'
+    - 'q = \sqrt{\langle (s_v - s_u)^2 \rangle - 1}'
+  where:
+    - '\(s_v\): trophic level of species \(v\); \(k^{\mathrm{in}}_v\): its number of prey'
+    - '\(w\): the first prey of \(v\), chosen at random'
+    - '\(T\): tolerance, from 0.01 (strict) to 10 (no preference)'
+    - '\(q\): trophic incoherence, averaged over links; 0 when every link climbs exactly one level'
+  simulation: >-
+    Starts with 60 to 200 basal species, which eat nothing.
+    Numbers of prey follow a Beta distribution scaled by the number of species present, as in the niche model, and are then rescaled to add up to 4000 with at least one each.
+    Nodes are numbered by trophic level.
+    Links are unweighted: the model says who eats whom, not how much.
+  look_for: Tidy blocks stepping down the diagonal of the matrix when choice is strict, dissolving into a smear above the diagonal as it loosens. There are no closed loops.
+  finite_size: >-
+    Even at the smallest \(T\) incoherence is not exactly zero, because the top floors hold too few species to feed a newcomer with many prey.
+    Above \(T \approx 2\) the networks cannot be told apart.
+  references:
+    - {cite: 'Johnson, S., Domínguez-García, V., Donetti, L. & Muñoz, M. A. (2014). Trophic coherence determines food-web stability. Proceedings of the National Academy of Sciences 111, 17923–17928.', doi: 10.1073/pnas.1409077111}
+
+feedforward_layers:
+  description: >-
+    Units are arranged in layers, and signals pass only forwards, from each layer to a later one.
+    This is the wiring diagram of an artificial neural network, thinned so that each unit listens to only a few others.
+    The seven designs differ in depth, in the widths of the layers, in whether units listen only to their neighbourhood, and in whether links may skip layers.
+  equations:
+    - 'x^{(l)} = f\!\left(W^{(l)} x^{(l-1)}\right)'
+  where:
+    - '\(x^{(l)}\): activity of layer \(l\); \(f\): a nonlinear function applied to each unit'
+    - '\(W^{(l)}\): connections into layer \(l\); an arrow of the network is an entry that is allowed to be non-zero'
+  simulation: >-
+    Every unit after the first layer has the same number of inputs to within one (4000 divided by the number of such units), chosen at random.
+    The designs are 4, 10 and 40 equal layers, an hourglass, a funnel, 10 layers with inputs from the 10 units opposite (layers are rings), and 10 layers in which 40% of inputs come from earlier layers than the last.
+    These designs were chosen for this collection, and only the wiring is given: weights would come from training.
+  look_for: Solid rectangles stepping down just above the diagonal of the matrix, one for each pair of successive layers. No triangles, except with skips.
+  finite_size: Real networks have far more units per layer and usually connect successive layers completely.
+  references:
+    - {cite: 'LeCun, Y., Bengio, Y. & Hinton, G. (2015). Deep learning. Nature 521, 436–444.', doi: 10.1038/nature14539}
+    - {cite: 'He, K., Zhang, X., Ren, S. & Sun, J. (2016). Deep Residual Learning for Image Recognition. 2016 IEEE Conference on Computer Vision and Pattern Recognition, 770–778.', doi: 10.1109/CVPR.2016.90}
+
+cyclic_flow:
+  description: >-
+    Nodes fall into groups placed round a ring, and arrows between neighbouring groups mostly point the same way round.
+    Every group is upstream of the next, so there is no top and no bottom.
+    When groups are linked among themselves as much as to each other, the numbers of links say nothing about the groups: only the directions do.
+  equations:
+    - 'P(u \to v \mid u, v \text{ linked}) = 1 - \eta \quad \text{if } b_v = b_u + 1 \pmod{K}'
+  where:
+    - '\(b_u\): group of node \(u\); \(K\): number of groups, 3 to 20'
+    - '\(\eta\): share of links between neighbouring groups that point the wrong way, 0 to 0.3'
+  simulation: >-
+    Three networks follow the published model: 3 groups, all pairs equally likely to be linked, links not between neighbouring groups pointing either way at random.
+    The other three (4, 8 and 20 groups) are a variation for this collection, in which only neighbouring groups are linked.
+  look_for: In the matrix, dark blocks just above the diagonal and one in the bottom left corner, which closes the ring. Drawn without arrows, the first three look like a random network.
+  finite_size: With three groups and many wrong-way links, the cycle fades into chance.
+  references:
+    - {cite: 'Cucuringu, M., Li, H., Sun, H. & Zanetti, L. (2020). Hermitian matrices for clustering directed graphs: insights and applications. Proceedings of Machine Learning Research 108, 983–992.', no_doi: 'PMLR does not register DOIs'}
+
+bow_tie:
+  description: >-
+    The shape found in the first large crawls of the web.
+    In a central core every page can be reached from every other; one set of pages leads into the core but cannot be reached from it, and another can be reached from it but does not lead back.
+    Tendrils hang off the two sides without touching the core.
+  equations: []
+  where: []
+  simulation: >-
+    The paper reports the shape, not a mechanism, so the parts are planted here.
+    The core has a random cycle through all its pages, which makes it strongly connected.
+    Every page outside is given one link that attaches it to its part, directly or through others of the same part.
+    The remaining links are drawn evenly from all pairs that keep the parts what they are, including direct links from the incoming to the outgoing side; only the core has closed loops.
+    One network has roughly the proportions of the 1999 crawl, without its few per cent of disconnected pages; the others make one part dominant.
+  look_for: In the matrix, one full square (the core), triangles on either side of it, and empty rectangles where a link would break the shape.
+  finite_size: In the real web the parts have tens of millions of pages, broad degree distributions and small loops outside the core, none of which is reproduced here.
+  references:
+    - {cite: 'Broder, A., Kumar, R., Maghoul, F., Raghavan, P., Rajagopalan, S., Stata, R., Tomkins, A. & Wiener, J. (2000). Graph structure in the Web. Computer Networks 33, 309–320.', doi: 10.1016/S1389-1286(00)00083-9}
+
+reciprocity:
+  description: >-
+    Six random networks with the same number of arrows, which differ only in how many are returned.
+    At one end no arrow is answered, as in a food chain; at the other every arrow is, and the network is an undirected one in disguise.
+    Friendships, trade and email lie in between.
+  equations:
+    - 'r = \frac{L^{\leftrightarrow}}{L}, \qquad \rho = \frac{r - \bar a}{1 - \bar a}'
+  where:
+    - '\(L^{\leftrightarrow}\): number of arrows that are returned; \(L = 4000\): number of arrows'
+    - '\(\rho\): reciprocity corrected for chance; \(\bar a = 0.004\): density of arrows'
+  simulation: >-
+    The number of returned pairs is fixed exactly, from \(r = 0\) to 1 in steps of 0.2, and the pairs are placed at random.
+    One-way arrows point either way with equal chance.
+  look_for: A matrix that becomes more and more its own mirror image about the diagonal. In the drawing the network gets sparser, because returned arrows lie on top of each other.
+  finite_size: By chance about 16 of 4000 arrows are returned, so no reciprocity and random reciprocity look alike.
+  references:
+    - {cite: 'Garlaschelli, D. & Loffredo, M. I. (2004). Patterns of Link Reciprocity in Directed Networks. Physical Review Letters 93, 268701.', doi: 10.1103/PhysRevLett.93.268701}
+    - {cite: 'Holland, P. W. & Leinhardt, S. (1970). A Method for Detecting Structure in Sociometric Data. American Journal of Sociology 76, 492–513.', doi: 10.1086/224954}
+
+motif_rewired:
+  description: >-
+    There are two ways to direct a triangle: with a shortcut (A to B to C, and A to C) or as a loop (A to B to C to A).
+    Gene and neural networks are rich in the first kind and poor in the second.
+    Here a random network is rewired until it holds many of one kind, while every node keeps its numbers of incoming and outgoing links.
+  equations:
+    - 'n_{\mathrm{shortcut}} = \sum_{u,v,w} A_{uv} A_{vw} A_{uw}, \qquad n_{\mathrm{loop}} = \tfrac{1}{3} \sum_{u,v,w} A_{uv} A_{vw} A_{wu}'
+  where:
+    - '\(A_{uv}\): 1 if there is an arrow from \(u\) to \(v\), else 0'
+    - '\(n\): number of triangles of each kind; by chance about 64 with a shortcut and 21 loops'
+  simulation: >-
+    The paper compares counts with networks randomised by swapping the ends of arrows; here the same swaps are used in reverse.
+    A swap is kept if it does not lower the count, until there are 500, 1500 or 4000 shortcut triangles, or 250, 750 or 2000 loops.
+    The other kind is left to itself.
+  look_for: More triangles than a random network has, yet no groups and no pattern in the matrix. Whether they are shortcuts or loops can only be seen from the arrows.
+  finite_size: At the largest counts many links belong to several triangles, and the other kind of triangle becomes more common too.
+  references:
+    - {cite: 'Milo, R., Shen-Orr, S., Itzkovitz, S., Kashtan, N., Chklovskii, D. & Alon, U. (2002). Network Motifs: Simple Building Blocks of Complex Networks. Science 298, 824–827.', doi: 10.1126/science.298.5594.824}
+
+org_hierarchy:
+  description: >-
+    An organisation has a chain of command, in which everyone but the head has one boss and each boss has the same number of reports.
+    On top of it lie informal links, which carry messages the chain would be too slow for.
+    Whether these stay within teams, join distant divisions, or gather at the top decides how well the organisation copes when people are overloaded or missing.
+  equations:
+    - 'P(i, j) \propto e^{-D_{ij}/\lambda}\, e^{-x_{ij}/\zeta}, \qquad x_{ij} = \sqrt{d_i^2 + d_j^2 - 2}'
+  where:
+    - '\(D_{ij}\): depth in the organisation of the closest boss that \(i\) and \(j\) share, 0 for the head'
+    - '\(d_i, d_j\): numbers of steps from \(i\) and \(j\) up to that boss; \(x_{ij}\) is 0 for two people with the same boss'
+    - '\(\lambda\): small values keep informal links near the top; \(\zeta\): small values keep them short'
+  simulation: >-
+    A tree with 2 to 10 reports per boss is filled level by level and cut off at 1000 people, so the lowest level is incomplete.
+    It uses 999 links, and 3001 informal links are drawn by the rule above without repeats, many more than in the paper.
+    Links carry messages both ways, so the network is undirected, unlike the others in this class.
+  look_for: In the matrix, faint straight rays from the top left corner (the tree, each person to a boss). The rest is a spread, a thin diagonal of teams, or a dark corner at the top.
+  finite_size: So many informal links use up all pairs in small teams, so limits that are sharp in the paper are blurred here.
+  references:
+    - {cite: 'Dodds, P. S., Watts, D. J. & Sabel, C. F. (2003). Information exchange and the robustness of organizational networks. Proceedings of the National Academy of Sciences 100, 12516–12521.', doi: 10.1073/pnas.1534702100}
+
+causal_set:
+  description: >-
+    One idea about quantum gravity is that space-time is not continuous but a scatter of events, ordered only by what can influence what.
+    Events are thrown at random into flat space-time, and one can influence another if a signal no faster than light could go between them.
+    The network keeps only the direct steps, those with no third event between cause and effect.
+  equations:
+    - 'x \prec y \iff t_y - t_x \ge \lVert \mathbf{r}_y - \mathbf{r}_x \rVert'
+    - 'x \to y \iff x \prec y \text{ and no } z \text{ has } x \prec z \prec y'
+  where:
+    - '\(t, \mathbf{r}\): time and position of an event, with the speed of light set to 1'
+    - '\(\prec\): can influence'
+  simulation: >-
+    The full relation is far too dense, so the network is its transitive reduction, which physicists call the links of the causal set.
+    Events are uniform in a box of space-time whose space wraps round, in 2 to 5 dimensions counting time.
+    The ratio of duration to width is chosen so that there are 4000 links to within 1%.
+    There are two such ratios, a short wide box and a long narrow one; both are used in 2 and 3 dimensions.
+    The drawing leaves out space dimensions beyond the second.
+  look_for: No triangles at all and no closed loops. The matrix is filled on one side of the diagonal, with a dark far corner in short boxes and a thin band in long ones.
+  finite_size: >-
+    In endless flat space-time an event has infinitely many links, so the number seen depends on the box.
+    In the five-dimensional box only about one event in ten is the end of a chain of two links, so little of the order is left.
+  references:
+    - {cite: 'Bombelli, L., Lee, J., Meyer, D. & Sorkin, R. D. (1987). Space-time as a causal set. Physical Review Letters 59, 521–524.', doi: 10.1103/PhysRevLett.59.521}
+
+dominance:
+  description: >-
+    Animals of different strength meet in pairs, and an arrow points from winner to loser.
+    In a steep society the stronger nearly always wins and the arrows fall into line; in a flat one the outcome is almost a coin toss.
+    Nobody sees the ranks, only the results of 4000 contests.
+  equations:
+    - 'P(i \text{ beats } j) = \frac{1}{1 + e^{-s (r_j - r_i)/N}}'
+  where:
+    - '\(r_i\): rank of animal \(i\), with 0 the highest'
+    - '\(s\): steepness, from 2 (nearly level) to infinite (the stronger always wins)'
+  simulation: >-
+    Pairs meet at random and at most once.
+    In the last network animals meet mostly others close to them in rank (about 40 places on average).
+    Landau discussed several ways in which ability could decide contests; the logistic curve is a common later choice, used here for simplicity.
+  look_for: A matrix with marks on both sides of the diagonal that empties below it as the hierarchy steepens. The drawing without arrows is an ordinary random network.
+  finite_size: Each animal is seen in only 8 contests, so its rank can be estimated only roughly.
+  references:
+    - {cite: 'Landau, H. G. (1951). On dominance relations and the structure of animal societies: I. Effect of inherent characteristics. Bulletin of Mathematical Biophysics 13, 1–19.', doi: 10.1007/BF02478336}
+    - {cite: 'de Vries, H., Stevens, J. M. G. & Vervaecke, H. (2006). Measuring and testing the steepness of dominance hierarchies. Animal Behaviour 71, 585–592.', doi: 10.1016/j.anbehav.2005.05.015}
+
+hillslope_flow:
+  description: >-
+    Rain falls on a rough landscape divided into square cells.
+    Every cell passes its water to all lower neighbours, more to those down a steeper slope.
+    Smooth landscapes send water the same way over long distances; rough ones break the flow into many small basins.
+  equations:
+    - 'w_{uv} = \frac{L_{uv} \tan\beta_{uv}}{\sum_{v''} L_{uv''} \tan\beta_{uv''}}, \qquad \tan\beta_{uv} = \frac{z_u - z_v}{d_{uv}}'
+    - 'S(k) \propto k^{-(2H + 2)}'
+  where:
+    - '\(w_{uv}\): share of the water of cell \(u\) that goes to the lower neighbour \(v\)'
+    - '\(z\): height; \(d_{uv}\): distance between cell centres, 1 or \(\sqrt{2}\)'
+    - '\(L_{uv}\): length of contour the water crosses, 1/2 for side neighbours and \(\sqrt{2}/4\) for diagonal ones'
+    - '\(S(k)\): power spectrum of the heights; \(H\): Hurst exponent, 0 (rough) to 1 (smooth)'
+  simulation: >-
+    The landscape is a 25 by 40 grid that wraps round at the edges, with Gaussian heights that have the stated spectrum.
+    Each of the 8 neighbours is either higher or lower, which gives exactly 4000 arrows; pits, which have no lower neighbour, keep their water.
+    Real landscapes are not periodic, and pits are usually filled before flow is computed.
+  look_for: A regular grid in which every cell has eight neighbours. All the variety is in the directions and weights of the arrows, which line up over long distances when the ground is smooth.
+  finite_size: With only 25 cells across, the roughness covers little more than one decade of scale.
+  references:
+    - {cite: 'Quinn, P., Beven, K., Chevallier, P. & Planchon, O. (1991). The prediction of hillslope flow paths for distributed hydrological modelling using digital terrain models. Hydrological Processes 5, 59–79.', doi: 10.1002/hyp.3360050106}
+
+ulam:
+  description: >-
+    Cut the phase space of a map into 1000 cells and ask where the points of each cell land.
+    An arrow from one cell to another carries the share of points that make that move.
+    The result is a random walk that approximates the deterministic map, an idea of Ulam's; expansion decides how many arrows leave a cell, and contraction decides where they pile up.
+  equations:
+    - 'W_{uv} = \frac{|B_u \cap f^{-1}(B_v)|}{|B_u|}'
+  where:
+    - '\(f\): the map; \(B_u\): cell \(u\)'
+    - '\(W_{uv}\): share of cell \(u\) that is sent into cell \(v\)'
+  simulation: >-
+    Five maps of the interval cut into 1000 equal pieces: a threefold expansion, the Chebyshev map of degree 3, an intermittent map, two steps of the logistic map, and a circle map.
+    Four maps of the square cut into 40 × 25 cells: a baker's map with unequal strips, and a damped standard map with three kick strengths.
+    Shares are found from 2000 evenly spaced points per interval and 1600 per square cell.
+    A map that stretches by about 3 reaches about 4 cells; where the map leaves a parameter free (logistic, circle, damped standard) it is set for 4000 arrows.
+    Points that stay in their cell would be self-loops and are left out, so the outgoing weights of such cells add up to less than 1.
+  look_for: In the matrix, the graph of a function drawn as one or a few thin curves, or a broad wave of dots. In some of the networks many nodes receive no arrow at all while others receive 10 to 25.
+  finite_size: >-
+    Cutting into cells acts like noise the size of a cell, so fine fractal structure of an attractor is blurred.
+    Cells that the map never enters are kept: they send arrows and receive none, and in the damped maps they are 40 to 66% of the nodes.
+  references:
+    - {cite: 'Shepelyansky, D. L. & Zhirov, O. V. (2010). Google matrix, dynamical attractors, and Ulam networks. Physical Review E 81, 036213.', doi: 10.1103/PhysRevE.81.036213}
+    - {cite: 'Ermann, L., Frahm, K. M. & Shepelyansky, D. L. (2015). Google matrix analysis of directed networks. Reviews of Modern Physics 87, 1261–1310.', doi: 10.1103/RevModPhys.87.1261}
+    - {cite: 'Ulam, S. M. (1960). A Collection of Mathematical Problems. Interscience.', no_doi: 'book from before ISBN and DOI'}
+
+flow_transport:
+  description: >-
+    Divide a moving fluid into cells, release particles evenly in each, and look again a short time later.
+    An arrow says that water went from one cell to another, and its weight says how much.
+    Where the flow stretches, a cell feeds many others; gyres and jets appear as rings and streaks.
+  equations:
+    - 'W_{uv} = \frac{\text{particles from cell } u \text{ found in cell } v \text{ after time } T}{\text{particles released in cell } u}'
+    - '\dot{\mathbf{x}} = \mathbf{v}(\mathbf{x}, t) + \sqrt{2D}\, \boldsymbol{\xi}(t)'
+  where:
+    - '\(W_{uv}\): share of cell \(u\) carried to cell \(v\)'
+    - '\(T\): transport time'
+    - '\(\mathbf{x}\): position of a particle; \(\mathbf{v}\): velocity of the fluid'
+    - '\(D\): diffusivity; \(\boldsymbol{\xi}\): white noise'
+  simulation: >-
+    Five flows on 25 × 40 cells with 196 particles each: a steady row of cat's-eye vortices, two swinging gyres in a box, a row of swinging convection cells, a meandering atmospheric jet (Bickley jet), and a steady field of random eddies.
+    Three more networks add mixing at small scales to the gyres, the convection cells and the eddies.
+    The transport time is where the number of arrows first comes nearest to 4000.
+    Water that stays in its cell would be a self-loop and is left out.
+    A steady pair of gyres is not used, because its two halves never exchange water.
+  look_for: A regular grid of nodes with short arrows that curl around centres or run in streaks. When mixing is strong, only links to adjacent cells remain and most are matched by one going back.
+  finite_size: >-
+    Keeping to 4000 arrows makes the transport time short: particles move a few cells, far less than one turn of a gyre.
+    The barriers to mixing for which these flows are famous need longer times and denser networks.
+    With mixing, rare particles add arrows, so their number depends on how many particles are released.
+  references:
+    - {cite: 'Ser-Giacomi, E., Rossi, V., López, C. & Hernández-García, E. (2015). Flow networks: A characterization of geophysical fluid transport. Chaos 25, 036404.', doi: 10.1063/1.4908231}
+    - {cite: 'Shadden, S. C., Lekien, F. & Marsden, J. E. (2005). Definition and properties of Lagrangian coherent structures from finite-time Lyapunov exponents in two-dimensional aperiodic flows. Physica D 212, 271–304.', doi: 10.1016/j.physd.2005.10.007}
+    - {cite: 'Rypina, I. I., Brown, M. G., Beron-Vera, F. J., Koçak, H., Olascoaga, M. J. & Udovydchenkov, I. A. (2007). On the Lagrangian dynamics of atmospheric zonal jets and the permeability of the stratospheric polar vortex. Journal of the Atmospheric Sciences 64, 3595–3610.', doi: 10.1175/JAS4036.1}
+    - {cite: 'Hadjighasem, A., Karrasch, D., Teramoto, H. & Haller, G. (2016). Spectral-clustering approach to Lagrangian vortex detection. Physical Review E 93, 063107.', doi: 10.1103/PhysRevE.93.063107}
+    - {cite: 'Solomon, T. H. & Gollub, J. P. (1988). Chaotic particle transport in time-dependent Rayleigh-Bénard convection. Physical Review A 38, 6280–6286.', doi: 10.1103/PhysRevA.38.6280}
+
+energy_landscape:
+  description: >-
+    A thousand states each have an energy, and a random walker steps between neighbouring ones.
+    Steps downhill are always accepted, and steps uphill only sometimes, less often the colder it is.
+    The network is the same in both directions but its weights are not: the walker slides into wells and climbs out rarely, so wells act as communities in time as well as in space.
+    This is how the folding of a protein is often pictured.
+  equations:
+    - 'P_{uv} = \frac{1}{z} \exp\!\left(-\frac{\max(E_v - E_u - A_{uv},\, 0) + B_{uv}}{T}\right)'
+    - '\pi_u P_{uv} = \pi_v P_{vu}, \quad \pi_u \propto e^{-E_u / T} \qquad (\text{if } A = 0)'
+  where:
+    - '\(P_{uv}\): probability of a step from state \(u\) to its neighbour \(v\); \(z\): largest number of neighbours of any state'
+    - '\(E_u\): energy of state \(u\), stored with the node; \(T\): temperature, in the same units'
+    - '\(B_{uv} = B_{vu}\): height of a wall between two states, 0 in all networks but one'
+    - '\(A_{uv} = -A_{vu}\): work done by a swirling force, 0 in all networks but two'
+    - '\(\pi_u\): share of time spent in state \(u\) in the long run'
+  simulation: >-
+    States are random points in the unit square or cube, denser where the energy is low.
+    Two states are neighbours if their Voronoi cells touch and no third state sees the pair under an angle wider than a limit; the limit is set for exactly 2000 pairs, which gives 4000 arrows.
+    In the plane it comes out at 90 to 92 degrees, where 90 would be a Gabriel graph.
+    Nine landscapes: 2 and 6 deep wells when cold, 6 wells in three dimensions when warmer, 12 wells when hot, a smooth funnel, a rough funnel in three dimensions, independent random energies with walls, a ring-shaped valley with a swirl, and 4 wells with a swirl.
+    With a swirl, detailed balance is broken and the walker circulates; its long-run distribution is then not known in closed form and is not stored.
+    The chance of staying put would be a self-loop and is left out.
+    Nodes are sorted by well and then by energy.
+  look_for: Every arrow has a partner going back, usually of different weight. In the matrix, sorted by well and energy, look for spindles along the diagonal, or one broad band or cloud if there are no wells.
+  finite_size: >-
+    The arrows alone show little of the landscape: in the coldest networks the walker needs tens of thousands of steps to settle between the wells, against about a hundred in the smooth funnel, and only the weights say so.
+    With 1000 states even a smooth landscape has a few accidental dips, so there are more basins of steepest descent than wells.
+  references:
+    - {cite: 'Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H. & Teller, E. (1953). Equation of state calculations by fast computing machines. Journal of Chemical Physics 21, 1087–1092.', doi: 10.1063/1.1699114}
+    - {cite: 'Prinz, J.-H., Wu, H., Sarich, M., Keller, B., Senne, M., Held, M., Chodera, J. D., Schütte, C. & Noé, F. (2011). Markov models of molecular kinetics: Generation and validation. Journal of Chemical Physics 134, 174105.', doi: 10.1063/1.3565032}
+    - {cite: 'Bryngelson, J. D., Onuchic, J. N., Socci, N. D. & Wolynes, P. G. (1995). Funnels, pathways, and the energy landscape of protein folding: A synthesis. Proteins 21, 167–195.', doi: 10.1002/prot.340210302}
+    - {cite: 'Becker, O. M. & Karplus, M. (1997). The topology of multidimensional potential energy surfaces: Theory and application to peptide structure and kinetics. Journal of Chemical Physics 106, 1495–1517.', doi: 10.1063/1.473299}
+    - {cite: 'Lie, H. C., Fackeldey, K. & Weber, M. (2013). A square root approximation of transition rates for a Markov state model. SIAM Journal on Matrix Analysis and Applications 34, 738–756.', doi: 10.1137/120899959}
+
+boolean_async:
+  description: >-
+    Ten genes are each on or off, and each follows a fixed rule that looks at a few genes.
+    At every step one gene, picked at random, consults its rule and switches if told to.
+    Each node is one on/off state of all ten genes, and an arrow is a switch that can happen, so the network is the map on which the cell wanders until it is caught in an attractor.
+  equations:
+    - 's \to s \oplus e_g \quad \text{if } f_g(s) \ne s_g'
+  where:
+    - '\(s\): state of the ten genes; \(s_g\): state of gene \(g\)'
+    - '\(f_g\): rule of gene \(g\), a random table over the genes it reads'
+    - '\(s \oplus e_g\): the same state with gene \(g\) switched'
+  simulation: >-
+    Each gene reads itself and one to four others, chosen at random, and its rule is a random table.
+    There are 1024 states; the 24 with the highest binary number (genes 4 and 6 to 10 all on, or genes 5 to 10 all on, counting from 1) are cut off with their arrows.
+    A random network of this kind has about 4900 arrows left, so networks are drawn until one falls within 1% of 4000.
+    That favours genes that tend to keep their own state.
+    Networks with a gene that never changes are redrawn, because it would cut the state space in two.
+    In the original model genes need not read themselves; without that the number of arrows is always 5120 before the cut.
+  look_for: No triangles at all, no node with more than 10 links, and a matrix of short diagonal lines at distances 1, 2, 4, 8 and so on up to 512.
+  finite_size: >-
+    Ten genes is tiny, and at most a few dozen states belong to attractors.
+    The cut can remove part of an attractor; the label says whether a state belongs to one in the full network of 1024.
+  references:
+    - {cite: 'Harvey, I. & Bossomaier, T. (1997). Time out of joint: Attractors in asynchronous random Boolean networks. Proceedings of the Fourth European Conference on Artificial Life, 67–75.', no_doi: 'conference proceedings without a registered DOI'}
+    - {cite: 'Kauffman, S. A. (1969). Metabolic stability and epigenesis in randomly constructed genetic nets. Journal of Theoretical Biology 22, 437–467.', doi: 10.1016/0022-5193(69)90015-0}

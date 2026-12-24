@@ -1,0 +1,205 @@
+social_distance:
+  description: >-
+    People differ in age, job, taste and so on, and each trait is a scale on which they have a position.
+    Two people know each other with a probability that falls as their distance on a scale grows.
+    Strong preference for similar people gives a chain of tight clusters; weak preference, or several unrelated scales, ties distant people together.
+  equations:
+    - 'r(i, j) = \sum_n \frac{\omega_n}{1 + (d_n(i,j)/b)^{\alpha}}'
+    - '\langle k \rangle = \frac{2 \pi b}{\alpha \sin(\pi/\alpha)} \quad \text{(one endless scale, one person per unit length)}'
+  where:
+    - '\(d_n(i,j)\): distance between \(i\) and \(j\) on scale \(n\); \(\omega_n\): weight of that scale, adding up to 1'
+    - '\(\alpha\): homophily, the preference for similar people, 1.2 to 4'
+    - '\(b\): characteristic length, set so that 4000 links are expected'
+    - '\(\langle k \rangle\): mean number of acquaintances'
+  simulation: >-
+    Positions are uniform on one, two or three independent scales of length 1000.
+    The first four networks have one scale and rising homophily; the others have two or three scales of equal or unequal weight.
+    Links are drawn independently, and redrawn until there are exactly 4000.
+    Nodes are numbered along the first scale.
+  look_for: A dark diagonal in the matrix that fades outwards, sharply or slowly. With several scales a thin diagonal lies on an even background, because only one scale can be sorted at a time.
+  finite_size: The scale has ends, and with homophily near 1 links are long enough to feel them, so \(b\) is larger than the formula says.
+  references:
+    - {cite: 'Boguñá, M., Pastor-Satorras, R., Díaz-Guilera, A. & Arenas, A. (2004). Models of social networks based on social distance attachment. Physical Review E 70, 056122.', doi: 10.1103/PhysRevE.70.056122}
+
+triadic_closure:
+  description: >-
+    People get to know each other mostly through someone they both know.
+    At each step one person introduces two acquaintances to each other, and now and then someone leaves and is replaced by a newcomer who knows one person.
+    The balance of introductions and departures keeps the network going, with many triangles, short paths and a few very well connected people.
+  equations:
+    - 'P(\text{lifetime} > t) = (1 - p/N)^t \approx e^{-pt/N}'
+  where:
+    - '\(p\): probability per step that a random person is replaced, 0.0785 here'
+    - '\(N = 1000\): number of people'
+  simulation: >-
+    Someone with fewer than two acquaintances gets to know a random person instead.
+    The model has one parameter, and it sets the density, so all three networks have the same \(p\), found by trial to give 4000 links on average.
+    Runs start with no links, last at least 30 average lifetimes (so practically none of the first people remain), and stop when there are exactly 4000 links.
+    The three networks are statistically identical.
+  look_for: A dark corner where the longest-standing members are linked to each other, many triangles, and a broad range of degrees from 1 to over 100.
+  finite_size: The paper studies much smaller \(p\), where the degrees follow a power law over a wide range; that would need a much denser network here.
+  references:
+    - {cite: 'Davidsen, J., Ebel, H. & Bornholdt, S. (2002). Emergence of a Small World from Local Interactions: Modeling Acquaintance Networks. Physical Review Letters 88, 128701.', doi: 10.1103/PhysRevLett.88.128701}
+
+coevolving_voter:
+  description: >-
+    Do friends agree because they influence each other, or because they chose each other?
+    At each step someone either adopts a friend's opinion or drops a friend for someone who already agrees.
+    If influence is stronger, one opinion takes over nearly everybody; if choice is stronger, society breaks into many separate groups of like-minded people.
+    The change from one to the other is sudden.
+  equations:
+    - '\text{with probability } \phi: \; (i, j) \to (i, j''), \; g_{j''} = g_i'
+    - '\text{with probability } 1 - \phi: \; g_i \to g_j'
+  where:
+    - '\(i\): a random person; \(j\): a random friend of theirs; \(j''\): a random person who shares the opinion of \(i\)'
+    - '\(g_i\): opinion of person \(i\)'
+    - '\(\phi\): probability of choosing friends rather than following them, 0.4 to 0.97'
+  simulation: >-
+    Starts from a random network and random opinions, with 25, 50 or 100 people per opinion on average, and runs until every link joins two people who agree.
+    After that nothing important can change, so the end is well defined; it took 60 to 4000 updates per person.
+    The paper allows repeated links; here a move that would repeat a link is skipped.
+    The paper finds the transition at \(\phi \approx 0.46\) for 4 friends and 10 people per opinion; with 8 friends and 50 people per opinion our own runs put it between 0.70 and 0.75.
+    Nodes are grouped by final opinion, largest group first.
+  look_for: Either one featureless ball, or a set of separate balls. Near the transition the balls have very unequal sizes; far beyond it they are all about the same.
+  finite_size: The transition is spread over a few hundredths of \(\phi\). Below it, the network cannot be told from a random one.
+  references:
+    - {cite: 'Holme, P. & Newman, M. E. J. (2006). Nonequilibrium phase transition in the coevolution of networks and opinions. Physical Review E 74, 056108.', doi: 10.1103/PhysRevE.74.056108}
+
+segregation:
+  description: >-
+    Nobody here wants to live among their own kind.
+    People are only slightly more likely to lose touch with those unlike them, and they replace lost contacts at random.
+    Repeated often enough, that small bias still sorts the whole network by similarity, and its strength affects only how long this takes.
+  equations:
+    - 'P(\text{link } (u,v) \text{ is moved}) = p\, d(u, v)'
+    - 'P(u \sim v) = \frac{c}{c + d(u,v)} \quad \text{at equilibrium}'
+  where:
+    - '\(d(u,v)\): distance between the traits of \(u\) and \(v\), between 0 and 1'
+    - '\(p\): aversion bias; it sets the speed and nothing else'
+    - '\(c\): a constant that gives 4000 links'
+  simulation: >-
+    A random link is picked and, with the probability above, one of its ends (chosen at random) moves to a random person; moves that would repeat a link are void.
+    Time is counted in units of \(1/p\) picks per link, and waiting times are drawn directly instead of step by step.
+    Traits are one or two numbers between 0 and 1, or five equal types in a row.
+    Networks with number traits run for 3000 units, long enough for links down to about \(d = 0.001\) to turn over; an early stage at 8 units is included.
+    The five types are shown after 4 and 12 units and when nothing can move any more.
+    The equilibrium formula is our own, from detailed balance, and is checked in the tests.
+  look_for: A band along the diagonal, or square blocks that sharpen as time goes on, until the groups are completely separate.
+  finite_size: With number traits, sorting is mild, because a person has few close matches among 1000 people. With two traits it is hardly visible.
+  references:
+    - {cite: 'Henry, A. D., Prałat, P. & Zhang, C.-Q. (2011). Emergence of segregation in evolving social networks. Proceedings of the National Academy of Sciences 108, 8605–8610.', doi: 10.1073/pnas.1014486108}
+
+collaboration:
+  description: >-
+    Papers are written by teams, and each team mixes newcomers with people who have published before.
+    Old hands may bring in their past co-authors or someone new to them.
+    Two people are linked if they have written together, more strongly if they did so often and in small teams.
+  equations:
+    - 'w_{ij} = \sum_{k} \frac{\delta_i^k \delta_j^k}{n_k - 1}'
+  where:
+    - '\(\delta_i^k\): 1 if person \(i\) is an author of paper \(k\), else 0'
+    - '\(n_k\): number of authors of paper \(k\)'
+    - '\(p\): probability that an author has published before; \(q\): probability that such an author is a past co-author of one already in the team'
+  simulation: >-
+    Teams are formed by the model of Guimerà and colleagues, and weighted as proposed by Newman.
+    Team sizes are fixed at 3, 5 or 7, or are 2 plus a Poisson number.
+    \(q\) runs from 0.1 to 0.97, and \(p\) is set so that there are 4000 links when the 1000th person has joined.
+    People never retire, unlike in the original.
+    The strengths of a person's links add up to the number of papers they wrote.
+  look_for: Small complete groups along the diagonal of the matrix, linked by the older members. Large teams make a string of cliques, with some teams left on their own.
+  finite_size: Fixing the density ties the two parameters together, so small teams must reuse people often and large teams must consist mostly of newcomers.
+  references:
+    - {cite: 'Newman, M. E. J. (2001). Scientific collaboration networks. II. Shortest paths, weighted networks, and centrality. Physical Review E 64, 016132.', doi: 10.1103/PhysRevE.64.016132}
+    - {cite: 'Guimerà, R., Uzzi, B., Spiro, J. & Amaral, L. A. N. (2005). Team Assembly Mechanisms Determine Collaboration Network Structure and Team Performance. Science 308, 697–702.', doi: 10.1126/science.1106340}
+
+activity_driven:
+  description: >-
+    Some people are always in touch with somebody, most are not.
+    At each moment the active ones contact others at random and then let go; adding up the contacts over time gives the network, with a strength for each pair.
+    In some networks people have a memory and mostly return to those they know, which makes a few strong ties and many weak ones.
+  equations:
+    - 'F(x) \propto x^{-\gamma}, \quad \varepsilon \le x \le 1, \qquad a_i = \eta x_i'
+    - 'P(\text{new contact} \mid k) = \frac{c}{k + c}'
+  where:
+    - '\(a_i\): probability that person \(i\) is active in one step; \(x_i\): their activity potential'
+    - '\(\gamma\): 2.1 or 2.8; \(\varepsilon = 0.01\): smallest potential'
+    - '\(\eta\): sets how much happens in one step'
+    - '\(k\): number of people already known; \(c\): 8, 2 or 0.7, small for a strong memory'
+  simulation: >-
+    An active person makes one contact, or five in two of the networks.
+    The first three networks have no memory, as in the original model; the other six use the memory rule of Karsai and colleagues.
+    Steps are added up until 4000 different pairs have met, and the weight is the number of contacts.
+    There is no equilibrium: the time window is what fixes the density.
+    People are numbered from most to least active.
+  look_for: Without memory, dark first rows and columns (the most active people) and nearly equal weights. With memory, even degrees but very unequal weights.
+  finite_size: The activity range covers two decades here, one less than in the papers, so that even the least active take part before the 4000 links are used up.
+  references:
+    - {cite: 'Perra, N., Gonçalves, B., Pastor-Satorras, R. & Vespignani, A. (2012). Activity driven modeling of time varying networks. Scientific Reports 2, 469.', doi: 10.1038/srep00469}
+    - {cite: 'Karsai, M., Perra, N. & Vespignani, A. (2014). Time varying networks and the weakness of strong ties. Scientific Reports 4, 4001.', doi: 10.1038/srep04001}
+
+synthetic_population:
+  description: >-
+    A small town built from its everyday groups.
+    Everyone in a household knows everyone else, children meet classmates, adults meet people at work, and all have a few chance contacts elsewhere.
+    Ties are weighted by the hours spent together, so the strong ties are at home while the weak ones hold the town together.
+  equations:
+    - '\ln w \sim \mathcal{N}(\ln h, \sigma^2)'
+  where:
+    - '\(w\): hours per day two people spend together'
+    - '\(h\): typical hours: 4 at home, 1.5 at school or work, 0.4 elsewhere; \(\sigma\): spread, 0.5, 0.7 and 0.8'
+  simulation: >-
+    A sketch in the spirit of large epidemic models such as that of Eubank and colleagues, not a copy of one: their populations come from census and transport data, while all the numbers here are invented to be plausible.
+    Household sizes follow a stated distribution, children aged 4 to 17 go to classes of about 20 of similar age, and 80% of working-age adults go to workplaces of lognormal size.
+    Households are complete; the remaining links are shared between random pairs from the same class or workplace and random pairs from elsewhere.
+    The eight towns vary household size, workplace size and the share of chance contacts, including one with schools and offices closed.
+  look_for: Tiny complete groups along the diagonal of the matrix, and a second set of groups that cuts across them and looks scattered. The strongest ties are inside the tiny groups.
+  finite_size: >-
+    Within a class or workplace every pair is equally likely to be linked, so people in large firms have more contacts.
+    A real town of 1000 would also have few separate schools and firms.
+  references:
+    - {cite: 'Eubank, S., Guclu, H., Anil Kumar, V. S., Marathe, M. V., Srinivasan, A., Toroczkai, Z. & Wang, N. (2004). Modelling disease outbreaks in realistic urban social networks. Nature 429, 180–184.', doi: 10.1038/nature02541}
+
+toivonen:
+  description: >-
+    Newcomers meet one or a few people at random and are then introduced to some of their friends.
+    Being introduced makes triangles, and since well-connected people have more friends, they are met more often through others.
+    With few chance meetings the network is clannish; with many it is closer to random.
+  equations:
+    - '\langle k \rangle \approx 2 m_r (1 + m_s) = 8'
+    - 'P(k) \sim k^{-\gamma}, \qquad \gamma = 3 + \frac{2}{m_s}'
+  where:
+    - '\(m_r\): average number of people met at random, 1.05 to 3.2'
+    - '\(m_s\): average number of friends met through each of them'
+    - '\(\gamma\): predicted exponent of the degree distribution'
+  simulation: >-
+    Starts from a chain of ten people and stops at 1000.
+    The number met through each first contact is uniform between 0 and \(k\), as in the paper; two neighbouring values of \(k\) are mixed so that the average can take any value.
+    The two averages are tied together by the density, and \(m_s\) is solved for so that there are 4000 links to within 0.3%.
+    It comes out slightly above the formula, because some friends are met twice or run out.
+  look_for: Tight clusters loosely strung together when chance meetings are rare, a uniform ball when they are common. Older nodes have more links.
+  finite_size: The exponent is above 3.6 in all cases, so at this size there is no visible power law.
+  references:
+    - {cite: 'Toivonen, R., Onnela, J.-P., Saramäki, J., Hyvönen, J. & Kaski, K. (2006). A model for social networks. Physica A 371, 851–860.', doi: 10.1016/j.physa.2006.03.050}
+
+popularity_similarity:
+  description: >-
+    Newcomers face a choice between the popular and the similar.
+    Each node has an angle that stands for its interests, and older nodes are more popular; a newcomer links to those for which popularity and similarity together are best.
+    This trade-off alone gives hubs and clustering at once, and it is the same as linking to the nearest nodes in a hyperbolic space.
+  equations:
+    - '\text{link to the } m \text{ smallest } s^{\beta}\, \theta_{st}'
+    - 'p(x_{st}) = \frac{1}{1 + e^{(x_{st} - R_t)/T}}, \qquad \gamma = 1 + \frac{1}{\beta}'
+  where:
+    - '\(s\): order of arrival of the older node; \(\theta_{st}\): angle between it and the newcomer \(t\)'
+    - '\(\beta\): between 0 and 1, how much popularity counts; \(m = 4\): links per newcomer'
+    - '\(x_{st}\): hyperbolic distance; \(R_t\): the radius within which \(m\) links are expected; \(T\): temperature, 0 to 0.8, the amount of chance'
+    - '\(\gamma\): exponent of the degree distribution, 2.15 to 6'
+  simulation: >-
+    The first four networks have no chance (\(T = 0\)) and rising \(\gamma\); the last three are at \(T = 0.4\) and 0.8.
+    At \(T > 0\) the newcomer tries random nodes, linking to each with probability \(p\), until it has 4 links.
+    The first five nodes are all linked to each other, which gives 3990 links in total.
+    The drawing uses the angle and the final radius.
+  look_for: In the drawing, a few old nodes near the centre and fans of short links near the rim. Temperature adds long links across the disc.
+  finite_size: For \(\gamma\) near 2 the largest hub is limited by the size of the network. Clustering vanishes only at \(T = 1\), so the warm networks still have some.
+  references:
+    - {cite: 'Papadopoulos, F., Kitsak, M., Serrano, M. Á., Boguñá, M. & Krioukov, D. (2012). Popularity versus similarity in growing networks. Nature 489, 537–540.', doi: 10.1038/nature11459}

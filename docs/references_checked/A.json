@@ -1,0 +1,21 @@
+{
+ "10.1214/aoms/1177706098|Gilbert, E. N. (1959). Random Graphs. The Annals of Mathematical Statistics 30, 1141–1144.": "ok",
+ "10.5486/PMD.1959.6.3-4.12|Erdős, P. & Rényi, A. (1959). On random graphs. I. Publicationes Mathematicae Debrecen 6, 290–297.": "ok",
+ "10.1016/S0195-6698(80)80030-8|Bollobás, B. (1980). A Probabilistic Proof of an Asymptotic Formula for the Number of Labelled Regular Graphs. European Journal of Combinatorics 1, 311–316.": "ok",
+ "10.1002/rsa.3240060204|Molloy, M. & Reed, B. (1995). A critical point for random graphs with a given degree sequence. Random Structures & Algorithms 6, 161–180.": "ok",
+ "10.1103/PhysRevE.64.026118|Newman, M. E. J., Strogatz, S. H. & Watts, D. J. (2001). Random graphs with arbitrary degree distributions and their applications. Physical Review E 64, 026118.": "ok",
+ "10.1038/s41467-019-08746-5|Broido, A. D. & Clauset, A. (2019). Scale-free networks are rare. Nature Communications 10, 1017.": "ok",
+ "10.1140/epjb/e2004-00112-3|Paul, G., Tanizawa, T., Havlin, S. & Stanley, H. E. (2004). Optimization of robustness of complex networks. The European Physical Journal B 38, 187–191.": "ok",
+ "10.1073/pnas.252631999|Chung, F. & Lu, L. (2002). The average distances in random graphs with given expected degrees. Proceedings of the National Academy of Sciences 99, 15879–15882.": "ok",
+ "10.1103/PhysRevE.70.066102|Xulvi-Brunet, R. & Sokolov, I. M. (2004). Reshuffling scale-free networks: From random to assortative. Physical Review E 70, 066102.": "ok",
+ "10.1103/PhysRevLett.89.208701|Newman, M. E. J. (2002). Assortative Mixing in Networks. Physical Review Letters 89, 208701.": "ok",
+ "10.1103/PhysRevLett.103.058701|Newman, M. E. J. (2009). Random Graphs with Clustering. Physical Review Letters 103, 058701.": "ok",
+ "10.1111/j.1467-9531.2006.00176.x|Snijders, T. A. B., Pattison, P. E., Robins, G. L. & Handcock, M. S. (2006). New Specifications for Exponential Random Graph Models. Sociological Methodology 36, 99–153.": "ok",
+ "10.1017/S0963548398003459|Karoński, M., Scheinerman, E. R. & Singer-Cohen, K. B. (1999). On Random Intersection Graphs: The Subgraph Problem. Combinatorics, Probability and Computing 8, 131–159.": "ok",
+ "10.1007/978-3-540-77004-6_11|Young, S. J. & Scheinerman, E. R. (2007). Random Dot Product Graph Models for Social Networks. Lecture Notes in Computer Science 4863, 138–149.": "ok",
+ "10.1016/j.jctb.2006.05.002|Lovász, L. & Szegedy, B. (2006). Limits of dense graph sequences. Journal of Combinatorial Theory, Series B 96, 933–957.": "ok",
+ "10.1103/PhysRevLett.89.258702|Caldarelli, G., Capocci, A., De Los Rios, P. & Muñoz, M. A. (2002). Scale-Free Networks from Varying Vertex Intrinsic Fitness. Physical Review Letters 89, 258702.": "ok",
+ "10.1103/PhysRevE.84.026106|Wu, Z.-X. & Holme, P. (2011). Onion structure and network robustness. Physical Review E 84, 026106.": "ok",
+ "10.1073/pnas.1009440108|Schneider, C. M., Moreira, A. A., Andrade, J. S., Havlin, S. & Herrmann, H. J. (2011). Mitigation of malicious attacks on networks. Proceedings of the National Academy of Sciences 108, 3838–3841.": "ok",
+ "10.1103/PhysRevLett.89.218701|Rozenfeld, A. F., Cohen, R., ben-Avraham, D. & Havlin, S. (2002). Scale-Free Networks on Lattices. Physical Review Letters 89, 218701.": "ok"
+}

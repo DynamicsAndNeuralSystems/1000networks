@@ -1,0 +1,302 @@
+strength_degree:
+  description: >-
+    In airline networks a route between two big airports carries more passengers than one between two small ones.
+    Here the weight of a link is a power of the product of the degrees at its ends, so a node's total weight grows faster or more slowly than its number of links.
+    With a negative power, the strongest links join the least connected nodes.
+  equations:
+    - 'w_{uv} \propto (k_u k_v)^{\theta}'
+    - 's_u = \sum_v w_{uv} \propto k_u^{1 + \theta}'
+  where:
+    - '\(k_u\): degree of node \(u\); \(s_u\): its strength, the sum of its weights'
+    - '\(\theta\): from −1 to 1.2 in seven steps'
+  simulation: >-
+    A random network with power-law degrees (exponent 2.4 to 3.4, smallest degree 3), with weights from the formula times lognormal noise of about 25 per cent, scaled to mean 1.
+    The published work measured this relation in airline data, with \(\theta\) near 0.5, rather than proposing a generator.
+  look_for: In the weighted matrix, whether the corner with the hubs is the brightest part or the faintest. The bare links look the same throughout.
+  finite_size: The relation between strength and degree is exact only without degree correlations, and hubs of a finite simple network avoid each other slightly.
+  references:
+    - {cite: 'Barrat, A., Barthélemy, M., Pastor-Satorras, R. & Vespignani, A. (2004). The architecture of complex weighted networks. Proceedings of the National Academy of Sciences 101, 3747–3752.', doi: 10.1073/pnas.0400087101}
+
+bbv:
+  description: >-
+    New nodes prefer nodes that already carry a lot of weight, and each arrival makes its target's existing links stronger, as a new route brings extra traffic to an airport's other routes.
+    Links and weights grow together, and degrees, strengths and weights all acquire power-law tails.
+  equations:
+    - 'P(n \to i) = \frac{s_i}{\sum_j s_j}, \qquad w_{ij} \to w_{ij} + \delta\, \frac{w_{ij}}{s_i}'
+    - '\gamma = \frac{4\delta + 3}{2\delta + 1}, \qquad \alpha = 2 + \frac{1}{\delta}, \qquad s = (2\delta + 1)\, k - 8\delta'
+  where:
+    - '\(s_i\): strength of node \(i\); \(w_{ij}\): weight of the link between \(i\) and \(j\)'
+    - '\(\delta\): extra weight induced by each new link, 0.15 to 6'
+    - '\(\gamma\): exponent of degrees and strengths; \(\alpha\): exponent of weights'
+  simulation: >-
+    The published growth rule with four links of weight 1 per new node, starting from nine nodes that are all linked, which gives exactly 4000 links at 1000 nodes. The four targets of a new node are different nodes, chosen by their strengths when it arrives.
+  look_for: Early nodes have both the most links and the strongest ones, so the top left corner of the matrix is dense and heavy.
+  finite_size: For strong reinforcement the predicted degree exponent is close to 2, but the oldest nodes cannot be chosen more than once per step, which holds the largest hubs back.
+  references:
+    - {cite: 'Barrat, A., Barthélemy, M. & Vespignani, A. (2004). Weighted Evolving Networks: Coupling Topology and Weight Dynamics. Physical Review Letters 92, 228701.', doi: 10.1103/PhysRevLett.92.228701}
+
+weak_ties:
+  description: >-
+    People meet friends of friends, usually through their strongest ties, and every tie used on the way grows stronger.
+    From these rules alone, tight groups with strong ties appear, joined by weak ties.
+    Cutting the weak ties breaks the network apart sooner than cutting the strong ones.
+  equations:
+    - 'P(i \to j) = \frac{w_{ij}}{s_i}, \qquad P(j \to k) = \frac{w_{jk}}{s_j - w_{ij}}'
+    - 'w \to w + \delta \quad \text{for every link used}'
+  where:
+    - '\(w_{ij}\): strength of the tie between \(i\) and \(j\); \(s_i\): sum over the ties of \(i\)'
+    - '\(k\): the person \(i\) reaches through \(j\); if they are not yet linked, they become so with probability \(p_\Delta\)'
+    - '\(\delta\): reinforcement, 0.05 to 1'
+  simulation: >-
+    The published model with its published rates. In each step every person makes one such two-step search, links to a random person with probability 0.0005 (or if alone), and is replaced by a newcomer with probability 0.001.
+    All searches in a step see the network as it stood at the start of the step. \(p_\Delta\), which sets the density, was tuned for each \(\delta\).
+    The run lasts at least 12,000 steps, twelve average lifetimes, and stops the first time there are exactly 4000 links.
+  look_for: Many tight clumps drawn in thick lines, with thin lines between them.
+  finite_size: The paper used 50,000 nodes and mean degree 10. With 1000 nodes there are only a few dozen clumps, and a few small ones float free. No planted groups are recorded because the model does not define any.
+  references:
+    - {cite: 'Kumpula, J. M., Onnela, J.-P., Saramäki, J., Kaski, K. & Kertész, J. (2007). Emergence of Communities in Weighted Networks. Physical Review Letters 99, 228701.', doi: 10.1103/PhysRevLett.99.228701}
+    - {cite: 'Granovetter, M. S. (1973). The Strength of Weak Ties. American Journal of Sociology 78, 1360–1380.', doi: 10.1086/225469}
+
+distance_weights:
+  description: >-
+    Strength falls off exponentially with distance, as it does for connections between areas of the cortex.
+    In half of these networks the links themselves ignore distance, so space can be recovered only from the weights.
+    In the others, links are also mostly short, and the two clues agree.
+  equations:
+    - 'w_{uv} = e^{-d_{uv}/\ell}\, \eta_{uv}'
+    - 'P(u \sim v) \propto e^{-d_{uv}/r} \quad \text{or constant}'
+  where:
+    - '\(d_{uv}\): distance between nodes placed at random in a unit square'
+    - '\(\ell\): decay length of the weights, 0.05 to 0.5'
+    - '\(r\): decay length of the links, 0.05 or 0.12'
+    - '\(\eta_{uv}\): lognormal noise of about 20 per cent'
+  simulation: >-
+    Three networks have links placed at random and three have links that become rarer with distance; all have exactly 4000.
+    The exponential decay is taken from work on the cortex. Separating the decay of links from the decay of weights is our own addition. Nodes are stored in horizontal strips.
+  look_for: Drawn in place, thick short lines and faint long ones. With random links the bare network is a featureless tangle.
+  finite_size: With the shortest decay length and random links, weights span about eleven powers of ten, and a node's strength is almost entirely its one or two shortest links.
+  references:
+    - {cite: 'Ercsey-Ravasz, M., Markov, N. T., Lamy, C., Van Essen, D. C., Knoblauch, K., Toroczkai, Z. & Kennedy, H. (2013). A Predictive Network Model of Cerebral Cortical Connectivity Based on a Distance Rule. Neuron 80, 184–197.', doi: 10.1016/j.neuron.2013.07.036}
+    - {cite: 'Barthélemy, M. (2011). Spatial networks. Physics Reports 499, 1–101.', doi: 10.1016/j.physrep.2010.11.002}
+
+hidden_groups:
+  description: >-
+    Links are placed without regard to the groups, so the bare network contains no information about them.
+    Only the weights differ. Links inside a group are stronger, or weaker, or just more variable than links between groups.
+    Any method that throws the weights away must fail.
+  equations:
+    - '\ln w_{uv} \sim \mathcal{N}(\mu_{\mathrm{in}}, \sigma_{\mathrm{in}}^2) \text{ if } g_u = g_v, \quad \mathcal{N}(0, \sigma^2) \text{ otherwise}'
+    - '\text{detectability}^2 = b \int \frac{(f_{\mathrm{in}} - f_{\mathrm{out}})^2}{q\, (f_{\mathrm{in}} + (q-1) f_{\mathrm{out}})}\, dw'
+  where:
+    - '\(g_u\): group of node \(u\); \(q\): number of groups, 2 or 3'
+    - '\(f_{\mathrm{in}}, f_{\mathrm{out}}\): densities of the weights inside and between groups'
+    - '\(b\): number of further links met on following a link, 8 for random and 7 for regular networks'
+  simulation: >-
+    The links form a random network or a random regular network, with exactly 4000. Weights are lognormal, with gaps from 0.6 to 5 standard deviations.
+    In one network the two kinds of link have the same median but different spread, and in one only a single group of 200 nodes is strong.
+    The detectability ratio extends the usual one to weights. For two groups on a random network it is the published threshold, below which recovery is proved impossible; for more groups and regular networks it is our extension by the same argument. One network lies below 1.
+  look_for: Nothing at all in the bare matrix or drawing. Shaded by weight, the matrix shows blocks.
+  finite_size: At 8 links per node even perfectly separated weights give a ratio of only 2 for three groups on a random network, and 1.6 for four. The threshold is smeared at 1000 nodes.
+  references:
+    - {cite: 'Aicher, C., Jacobs, A. Z. & Clauset, A. (2014). Learning latent block structure in weighted networks. Journal of Complex Networks 3, 221–248.', doi: 10.1093/comnet/cnu026}
+    - {cite: 'Lelarge, M., Massoulié, L. & Xu, J. (2015). Reconstruction in the Labelled Stochastic Block Model. IEEE Transactions on Network Science and Engineering 2, 152–163.', doi: 10.1109/TNSE.2015.2490580}
+
+random_weights:
+  description: >-
+    Random links with random weights, independent of everything.
+    This is the null case for the class, in which any relation between weights and structure is an accident.
+    What varies is how unequal the weights are, from nearly even to a few links that hold most of the total.
+  equations:
+    - 'w_{uv} \sim F \quad \text{independently for every link}'
+    - 'P(w) \propto w^{-\alpha} \quad \text{for the last two networks}'
+  where:
+    - '\(F\): the weight distribution'
+    - '\(\alpha\): 2.8 (finite mean, no finite variance) and 1.8 (no finite mean)'
+  simulation: >-
+    A uniformly random network with 4000 links and weights from a uniform, exponential, lognormal (log spread 1 and 2) or power law.
+    The published weighted random graph has whole-number weights with a geometric law, but there one parameter sets both density and weights. At this density all but about 1 per cent of its links would have weight 1, so it is replaced by free choices of the weight law.
+  look_for: A featureless ball in which, for the heavy-tailed laws, a handful of links stand out at random places.
+  finite_size: With 4000 weights and exponent 1.8, the largest is typically tens of thousands of times the smallest and can hold a sizeable share of the total.
+  references:
+    - {cite: 'Garlaschelli, D. (2009). The weighted random graph model. New Journal of Physics 11, 073005.', doi: 10.1088/1367-2630/11/7/073005}
+
+weighted_config:
+  description: >-
+    The most random weighted network in which every node has, on average, a given number of links and a given total weight.
+    It is the natural baseline for asking whether anything in a weighted network goes beyond the size of its nodes.
+    Fixing both quantities matters, because strengths alone would give far too many links.
+  equations:
+    - 'P(w_{uv} = w) = \frac{(x_u x_v)^{\Theta(w)}\, (y_u y_v)^{w}\, (1 - y_u y_v)}{1 - y_u y_v + x_u x_v y_u y_v}'
+    - '\sum_v P(w_{uv} > 0) = k_u, \qquad \sum_v \langle w_{uv} \rangle = s_u'
+  where:
+    - '\(x_u, y_u\): hidden variables of node \(u\), found by solving the second line'
+    - '\(k_u, s_u\): given degree and strength'
+    - '\(\Theta(w)\): 1 if \(w > 0\), else 0'
+  simulation: >-
+    The published equations, 2000 of them, are solved with Newton's method to a relative error of \(10^{-8}\). Links are then drawn from the solution, conditioned on there being exactly 4000, and each receives a whole-number weight with a geometric law.
+    In the four networks, strength follows degree, or is unrelated to it, or varies while the degrees are all alike, or is almost the same for all nodes so that small nodes have the strong links.
+  look_for: Whole-number weights, no groups and no triangles beyond chance. Shading by weight brings out particular nodes, never particular pairs.
+  finite_size: Degrees and strengths are right only on average, and scatter around their given values from node to node.
+  references:
+    - {cite: 'Mastrandrea, R., Squartini, T., Fagiolo, G. & Garlaschelli, D. (2014). Enhanced reconstruction of weighted networks from strengths and degrees. New Journal of Physics 16, 043022.', doi: 10.1088/1367-2630/16/4/043022}
+
+embedded_backbone:
+  description: >-
+    A simple pattern of strong links is buried among random weak ones.
+    Because each sender has its own scale of weights, a strong link of a small node can be weaker than a weak link of a large one.
+    Keeping only the heaviest links then misses part of the pattern, while judging each link against its sender's other links finds it.
+  equations:
+    - 'w_{uv} = a_u\, R^{\,b_{uv}}\, \eta_{uv}'
+  where:
+    - '\(a_u\): scale of sender \(u\), lognormal with log spread 0 to 1.5'
+    - '\(b_{uv}\): 1 if the link belongs to the pattern, else 0'
+    - '\(R\): how much stronger the pattern is, 5 to 20'
+    - '\(\eta_{uv}\): lognormal noise of about 30 per cent'
+  simulation: >-
+    Six patterns of 980 to 1935 arcs: a loop through all nodes, a tree with three branches, a 25 by 40 grid flowing right and down, ten layers, a core of 80 nodes, and twenty stars. Random weak arcs bring the total to 4000.
+    The reference introduces a filter that finds such patterns; it does not give a generator, so this construction is ours. For the core and the stars, the bare links already give the pattern away.
+  look_for: In the matrix, one crisp line, staircase or square on an even speckle, much clearer when shaded by weight.
+  finite_size: Each node sends only about four arcs, so a comparison among the arcs of one sender rests on very few numbers.
+  references:
+    - {cite: 'Serrano, M. Á., Boguñá, M. & Vespignani, A. (2009). Extracting the multiscale backbone of complex weighted networks. Proceedings of the National Academy of Sciences 106, 6483–6488.', doi: 10.1073/pnas.0808904106}
+
+traffic:
+  description: >-
+    Every pair of nodes exchanges one parcel, which takes a shortest path.
+    The weight of a link is the number of parcels that cross it, so weights reflect the whole network and not just the two ends.
+    Bridges between groups and shortcuts across a ring carry enormous loads even though their end nodes are ordinary.
+  equations:
+    - 'w_{e} = \sum_{s < t} \frac{\sigma_{st}(e)}{\sigma_{st}}'
+  where:
+    - '\(\sigma_{st}\): number of shortest paths between \(s\) and \(t\)'
+    - '\(\sigma_{st}(e)\): those that use link \(e\)'
+  simulation: >-
+    The weights are computed exactly on six different networks. Two are scale-free (the static model used in the paper, exponents 2.2 and 3), and the others are a random regular network, ten groups joined by few links, points in a square linked to near neighbours, and a ring with 40 shortcuts.
+    The paper studied the load on nodes; here it is placed on links.
+  look_for: A few thick arteries. In the ring and in the grouped network, the thickest lines are the long-range ones.
+  finite_size: The total weight equals the sum of all distances, so networks with long paths have far larger weights. Compare ranks or shares, not raw values.
+  references:
+    - {cite: 'Goh, K.-I., Kahng, B. & Kim, D. (2001). Universal Behavior of Load Distribution in Scale-Free Networks. Physical Review Letters 87, 278701.', doi: 10.1103/PhysRevLett.87.278701}
+    - {cite: 'Brandes, U. (2001). A faster algorithm for betweenness centrality. The Journal of Mathematical Sociology 25, 163–177.', doi: 10.1080/0022250X.2001.9990249}
+
+signed_balanced:
+  description: >-
+    Links can be friendly or hostile.
+    If the friend of my friend is my friend, and the enemy of my enemy is my friend, everyone falls into two camps, friendly inside and hostile across.
+    Such a network is called balanced, and every closed loop in it has an even number of hostile links.
+  equations:
+    - '\operatorname{sign}(w_{uv}) = c_u c_v, \qquad c_u \in \{-1, +1\}'
+  where:
+    - '\(c_u\): camp of node \(u\)'
+  simulation: >-
+    Five networks with 50 to 80 per cent of the nodes in the first camp. In three of them links ignore the camps (two uniformly random, one with power-law degrees), and in two they fall mostly within or mostly between camps.
+    Strengths are all 1 or lognormal. Balance is exact and is checked on every build.
+  look_for: Two friendly squares on the diagonal of the matrix and hostile rectangles beside them. Without the signs, three of the five show nothing.
+  finite_size: Nothing is hidden by size here, since balance is an exact property of the signs.
+  references:
+    - {cite: 'Cartwright, D. & Harary, F. (1956). Structural balance: a generalization of Heider''s theory. Psychological Review 63, 277–293.', doi: 10.1037/h0046049}
+
+signed_factions:
+  description: >-
+    Three or more camps, each friendly inside and hostile to all the others.
+    Now the enemy of my enemy may also be my enemy, so three mutually hostile nodes are allowed.
+    What never happens is a loop with exactly one hostile link.
+  equations:
+    - '\operatorname{sign}(w_{uv}) = +1 \text{ if } g_u = g_v, \quad -1 \text{ otherwise}'
+  where:
+    - '\(g_u\): faction of node \(u\), one of 3, 5 or 10'
+  simulation: >-
+    Equal factions. In the first network links ignore the factions, and in the others 70 and 40 per cent of links fall inside them. Strengths are all 1, or lognormal in the second.
+  look_for: Friendly squares along the diagonal of the matrix in a sea of hostility. Some triangles are hostile on all three sides, which cannot happen with two camps.
+  finite_size: The networks are sparse, so there are fewer than about 200 triangles to judge by.
+  references:
+    - {cite: 'Davis, J. A. (1967). Clustering and Structural Balance in Graphs. Human Relations 20, 181–187.', doi: 10.1177/001872676702000206}
+
+signed_frustrated:
+  description: >-
+    Neighbours want to agree or to disagree, at random.
+    No assignment of two states to the nodes can satisfy all of them, so some links are always frustrated, and there are many nearly equally good compromises.
+    This is the network behind the simplest models of a spin glass.
+  equations:
+    - 'E = -\sum_{u \sim v} J_{uv}\, \sigma_u \sigma_v, \qquad \sigma_u = \pm 1'
+  where:
+    - '\(J_{uv}\): coupling, the weight of the link; positive means a wish to agree'
+    - '\(\sigma_u\): state of node \(u\); \(E\): energy, lowest when most couplings are satisfied'
+  simulation: >-
+    Couplings are ±1 or Gaussian, with positive and negative equally likely, on a four-dimensional periodic lattice (5×5×5×8), a random regular network and a random network. The published model uses a lattice; four dimensions are needed for eight neighbours.
+    The last network, on a 4×5×5×10 lattice, starts from two hidden camps and breaks the rule on 10 per cent of the links, so it is close to balanced although half its links are negative.
+  look_for: Friendly and hostile links mixed without pattern. On the lattices, half of the smallest squares have an odd number of hostile links, or about 30 per cent for the last network.
+  finite_size: Lattice sides of 4 to 10 are far too short to see the spin-glass transition. The lowest energy is not recorded, because finding it is a hard problem.
+  references:
+    - {cite: 'Edwards, S. F. & Anderson, P. W. (1975). Theory of spin glasses. Journal of Physics F: Metal Physics 5, 965–974.', doi: 10.1088/0305-4608/5/5/017}
+    - {cite: 'Viana, L. & Bray, A. J. (1985). Phase diagrams for dilute spin glasses. Journal of Physics C: Solid State Physics 18, 3037–3051.', doi: 10.1088/0022-3719/18/15/013}
+
+hollywood:
+  description: >-
+    The network is a record of interactions, such as phone calls or films shared by two actors, and not a set of people decided in advance.
+    Each party to an interaction is either a newcomer or someone chosen by how often they took part before.
+    Busy people become busier, and pairs who meet repeatedly get strong links.
+  equations:
+    - 'P(\text{next party is } j) = \frac{D_j - \alpha}{\theta + t}, \qquad P(\text{newcomer}) = \frac{\theta + \alpha n}{\theta + t}'
+  where:
+    - '\(D_j\): number of times \(j\) has taken part so far'
+    - '\(t\): parties so far, two per interaction; \(n\): people seen so far'
+    - '\(\alpha\): discount, 0 to 0.52; larger values bring newcomers for longer and make activity more unequal'
+    - '\(\theta\): concentration, 4.8 to 302; larger values bring more newcomers early on'
+  simulation: >-
+    The stream stops when 4000 different pairs have met, and the run is kept only if exactly 1000 people have appeared by then.
+    So the link count is the stopping rule and the node count is a condition; about 40 to 200 runs are needed per network. For each \(\alpha\), \(\theta\) was tuned so that 1000 is the average.
+    The weight of a link is its number of interactions. Interactions of a person with themselves are possible in the model; they are dropped, and their number is recorded. The model also allows larger interactions, but here all have two parties.
+  look_for: A dense early core, a fringe of people seen once or twice, and whole-number weights that are largest between the busiest nodes.
+  finite_size: >-
+    With 1000 nodes and 4000 links the discount cannot go much above 0.55, because more newcomers would arrive however \(\theta\) is set. Below 0 almost every weight would be 1. At a discount of 0, only 4 per cent of links have a weight above 1; at 0.52 it is 33 per cent, and the strongest link holds hundreds of interactions.
+  references:
+    - {cite: 'Crane, H. & Dempsey, W. (2018). Edge Exchangeable Models for Interaction Networks. Journal of the American Statistical Association 113, 1311–1326.', doi: 10.1080/01621459.2017.1341413}
+
+balance_dynamics:
+  description: >-
+    Friendships and enmities change to relieve tension.
+    A triangle is unbalanced if it has one or three hostile links, and a rule changes one of its links, or a random link if that helps.
+    The network can end in balance, get stuck just short of it, or stay restless for ever.
+  equations:
+    - '\text{balanced:} \quad s_{ij}\, s_{jk}\, s_{ki} = +1'
+    - '\rho_\infty = \frac{1}{\sqrt{3(1 - 2p)} + 1} \quad (p < \tfrac{1}{2}, \text{ complete graph})'
+  where:
+    - '\(s_{ij} = \pm 1\): friendly or hostile link'
+    - '\(p\): in the local rule, the chance that a triangle with one hostile link is repaired by making friends, not a second enemy'
+    - '\(\rho_\infty\): share of friendly links reached when everyone is linked to everyone'
+  simulation: >-
+    The published rules are for a complete graph. Here they run on a fixed network of random points in a square linked to their nearest neighbours, which has 4000 links and over 6000 triangles.
+    All four start from random signs. The first is that start. The second is the local rule with \(p = 1/3\) after 200 rounds, which keeps changing. The third is the constrained rule, which never allows more unbalanced triangles, after 300 rounds. The fourth is the local rule with \(p = 1/2\), run until every triangle is balanced.
+    A round is one attempt per link. The measured share of balanced triangles is in the parameters.
+  look_for: The bare networks look alike. By sign, the first three are evenly mixed and the fourth is friendly except for scattered hostile links. Count the triangles with an odd number of hostile links to tell the first three apart.
+  finite_size: >-
+    On a complete graph the constrained rule almost always reaches balance. On this sparse network it stops improving with about 0.4 per cent of triangles unbalanced. Balance of all triangles does not mean two camps here, because longer loops around holes in the network may still be unbalanced. The formula above does not hold on a sparse network.
+  references:
+    - {cite: 'Antal, T., Krapivsky, P. L. & Redner, S. (2005). Dynamics of social balance on networks. Physical Review E 72, 036121.', doi: 10.1103/PhysRevE.72.036121}
+
+adaptive_transport:
+  description: >-
+    Blood vessels and the tubes of slime moulds widen where much flows and wither where little does.
+    Started on a fine mesh, this feedback carves out a transport network.
+    With steady demand and cheap thick channels only a tree survives; if thick channels are costly, or demand moves around, loops remain.
+  equations:
+    - 'Q_{ij} = C_{ij}\, \frac{p_i - p_j}{L_{ij}}, \qquad \frac{dC_{ij}}{dt} \propto \left( \frac{\langle Q_{ij}^2 \rangle}{C_{ij}^{\gamma + 1}} - \nu \right) C_{ij}'
+    - '\frac{dC_{ij}}{dt} = \frac{|Q_{ij}|^{\mu}}{1 + |Q_{ij}|^{\mu}} - C_{ij} \quad \text{(fourth network)}'
+  where:
+    - '\(C_{ij}\): conductance of a channel, used as the weight; \(L_{ij}\): its length'
+    - '\(Q_{ij}\): flow; \(p_i\): pressure'
+    - '\(\gamma\): how fast the cost of a channel rises with its conductance; below 1 favours few thick channels'
+    - '\(\nu\): upkeep, which only sets the overall scale'
+    - '\(\mu = 1.8\): strength of the feedback in the slime-mould rule'
+  simulation: >-
+    The mesh is a 25 by 40 grid of points moved at random by up to 0.4, with the 4000 closest pairs linked.
+    In the first three networks a source at the left edge supplies all other nodes. Demand is even and steady with \(\gamma = 0.5\) and 1.5, or falls on one node at a time with \(\gamma = 0.5\), using the flow squared averaged over which node it is. The steady state is found by repeated averaging, not by following the equation in time; the third network is close to it, not exactly at it.
+    The fourth follows the slime-mould rule for 1500 steps of 0.05, with a new random pair of 30 food sites as source and sink each step and an inflow of 5.
+    No conductance may fall below one millionth, where the largest is 1 (or less than 1 in the fourth network), so that all 4000 links stay.
+  look_for: Drawn in place, a river-like tree, a dense braid, a trunk with a web of loops, or a few thick tubes joining scattered points. Without weights, all four are the same plain mesh.
+  finite_size: >-
+    In the first network 999 links stand above the floor, which is exactly a tree on 1000 nodes. In the fourth fewer than 200 do. All links at the floor have the same weight, so ranks among them mean nothing. Different starting meshes and starting conductances can lead to different trees.
+  references:
+    - {cite: 'Hu, D. & Cai, D. (2013). Adaptation and Optimization of Biological Transport Networks. Physical Review Letters 111, 138701.', doi: 10.1103/PhysRevLett.111.138701}
+    - {cite: 'Tero, A., Takagi, S., Saigusa, T., Ito, K., Bebber, D. P., Fricker, M. D., Yumiki, K., Kobayashi, R. & Nakagaki, T. (2010). Rules for Biologically Inspired Adaptive Network Design. Science 327, 439–442.', doi: 10.1126/science.1177894}

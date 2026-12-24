@@ -1,0 +1,326 @@
+kronecker:
+  description: >-
+    Write down a tiny matrix of link probabilities, then replace every entry by a copy of the whole matrix scaled by that entry, and repeat.
+    The result is self-similar: communities within communities, or a core within a core, depending on the tiny matrix.
+    Fitted to real networks, this simple recipe reproduces many of their statistics.
+  equations:
+    - 'P = \Theta \otimes \Theta \otimes \cdots \otimes \Theta'
+    - 'P(u \sim v) = \prod_{\ell=1}^{L} \Theta_{u_\ell v_\ell}'
+  where:
+    - '\(\Theta\): the initiator, a 2 by 2 or 4 by 4 matrix of probabilities'
+    - '\(L\): number of levels, 10 or 5'
+    - '\(u_\ell\): the \(\ell\)-th digit of the number of node \(u\), in base 2 or 4'
+  simulation: >-
+    Eight initiators: two groups (moderate, strong), core and periphery (mild, strong), opposites attract, nested, a chain of four and a star of four. The fourth is close to those fitted to real networks.
+    Each is scaled so that about 4000 links are expected, and the links are drawn conditioned on there being exactly 4000.
+    Each natural size is 1024; the 24 nodes with the smallest expected degree are left out.
+  look_for: A matrix that looks like a woven tartan, in which each quarter resembles the whole.
+  finite_size: Strongly unequal initiators leave many nodes without links, so the most extreme cases seen in practice are avoided.
+  references:
+    - {cite: 'Leskovec, J., Chakrabarti, D., Kleinberg, J., Faloutsos, C. & Ghahramani, Z. (2010). Kronecker Graphs: An Approach to Modeling Networks. Journal of Machine Learning Research 11, 985–1042.', no_doi: the journal does not assign DOIs}
+    - {cite: 'Leskovec, J., Chakrabarti, D., Kleinberg, J. & Faloutsos, C. (2005). Realistic, Mathematically Tractable Graph Generation and Evolution, Using Kronecker Multiplication. Knowledge Discovery in Databases: PKDD 2005, 133–145.', doi: 10.1007/11564126_17}
+
+multifractal:
+  description: >-
+    Cut a line into a few unequal pieces and say how strongly each piece links to each other piece. Then cut every piece in the same proportions, with the same rule inside, and repeat.
+    Drop the nodes on the line at random. How likely two of them are to be linked is the product of the strengths met while zooming in on them.
+    A handful of numbers gives networks with groups, hubs or go-betweens at several scales at once.
+  equations:
+    - 'P(u \sim v) \propto \prod_{\ell=1}^{k} p_{a_\ell(u)\, a_\ell(v)}'
+  where:
+    - '\(a_\ell(u)\): the piece that holds node \(u\) after zooming in \(\ell\) times'
+    - '\(p_{ab}\): strength of links between pieces \(a\) and \(b\), a small symmetric table'
+    - '\(k\): number of levels, 2 or 3'
+  simulation: >-
+    Five tables, two or three pieces each: groups of unequal size; a dense and a sparse region that rarely meet; two sides joined only through a small middle group; three kinds that never link to their own; few leaders with many followers.
+    The strengths are scaled so that 4000 links are expected, with no probability above one, and the links are drawn conditioned on there being exactly 4000. The paper instead makes the strengths add up to one and sets the density through the number of levels.
+    Compared with the Kronecker family, whose pieces are all equal and hold exactly one node each at the last level, here the pieces are unequal and random numbers of nodes fall into them.
+    The tables are our own; the paper finds its tables by optimisation.
+  look_for: A patchwork matrix in which the blocks have very different sizes, and the pattern of the whole returns, squeezed, inside the blocks.
+  finite_size: The paper lets the number of levels grow with the network. With 1000 nodes and eight links each, only two or three levels leave enough nodes in every piece.
+  references:
+    - {cite: 'Palla, G., Lovász, L. & Vicsek, T. (2010). Multifractal network generator. Proceedings of the National Academy of Sciences 107, 7640–7645.', doi: 10.1073/pnas.0912983107}
+
+rmat:
+  description: >-
+    Drop arrows one at a time onto the adjacency matrix. Each arrow first picks one of the four quarters, then a quarter of that quarter, and so on down to a single cell.
+    If the quarters are unequal the same bias acts at every scale, which gives hubs and nested groups.
+    It is fast, and is used to make giant test networks for computers.
+  equations:
+    - 'P(\text{top left}, \text{top right}, \text{bottom left}, \text{bottom right}) = (a, b, c, d)'
+    - 'a + b + c + d = 1'
+  where:
+    - '\(a, d\): arrows that stay within the first or the second half of the nodes'
+    - '\(b, c\): arrows from the first half to the second, and back'
+  simulation: >-
+    Six settings: mild and stronger bias to one corner, two groups, opposites attract, unequal receiving (\(b > c\)) and unequal sending (\(c > b\)).
+    The four chances get up to 10% of random noise at each level, which smooths the degrees; the size of the noise is our choice.
+    Repeats and self-loops are dropped and dropping goes on until there are 4000 arrows.
+    The natural size is 1024, and the 24 nodes with the smallest expected degree are left out.
+  look_for: A tartan matrix like that of its undirected cousin, but not symmetric; in the last two the stripes run mostly one way.
+  finite_size: The popular setting (0.57, 0.19, 0.19, 0.05) would leave roughly a third of the nodes with no link, so milder ones are used.
+  references:
+    - {cite: 'Chakrabarti, D., Zhan, Y. & Faloutsos, C. (2004). R-MAT: A Recursive Model for Graph Mining. Proceedings of the 2004 SIAM International Conference on Data Mining, 442–446.', doi: 10.1137/1.9781611972740.43}
+
+apollonian:
+  description: >-
+    Pack spheres into the gaps between spheres, then smaller spheres into the new gaps, for ever. Link the spheres that touch.
+    In network terms, every group of four mutually linked nodes gets a new node joined to all four.
+    Old nodes touch more and more spheres and become hubs, so the network is scale-free and full of triangles.
+  equations:
+    - '\gamma = 1 + \frac{\ln(1 + 3q)}{\ln(1 + 2q)}'
+  where:
+    - '\(q\): chance that an empty gap is filled at each step'
+    - '\(\gamma\): exponent of the degree distribution, 2.26 when all gaps are filled at once and 2.5 when they are filled one by one'
+  simulation: >-
+    Starts from five mutually linked nodes. At each step every unfilled group of four is filled with probability \(q\), until there are 1000 nodes.
+    The first network has \(q = 1\), the deterministic packing, whose last generation is only partly filled, in random order. The second has \(q = 0.3\).
+    When gaps are filled one at a time (\(q \to 0\)) the model is exactly simplicial growth with flavour \(-1\) and no energies, which is in the growth class, so that case is not repeated here.
+    The number of links is always 3990.
+  look_for: Dark bands along the top and left of the matrix, since the oldest nodes are linked to everybody; for the first network the bands come in steps, one per generation.
+  finite_size: The exponents 2.26 and 2.5 cannot be told apart at this size, but the two ways of filling can, since filling many gaps at once leaves more nodes with only four links.
+  references:
+    - {cite: 'Andrade, J. S., Herrmann, H. J., Andrade, R. F. S. & da Silva, L. R. (2005). Apollonian Networks: Simultaneously Scale-Free, Small World, Euclidean, Space Filling, and with Matching Graphs. Physical Review Letters 94, 018702.', doi: 10.1103/PhysRevLett.94.018702}
+    - {cite: 'Zhang, Z., Rong, L. & Zhou, S. (2006). Evolving Apollonian networks with small-world scale-free topologies. Physical Review E 74, 046105.', doi: 10.1103/PhysRevE.74.046105}
+
+ravasz:
+  description: >-
+    Take a small clique, make copies of it, and wire some of the copied nodes back to the original. Then copy the whole thing, wire some of it back, and so on.
+    The result is a hierarchy of modules inside modules, held together by hubs in the oldest part.
+    It was proposed to explain why the networks of reactions in cells are both modular and full of hubs.
+  equations:
+    - 'N = s^{L}'
+    - '\text{share of new nodes linked to the central module at step } j: \; p^{\,j}'
+  where:
+    - '\(s\): size of the starting clique, 4 to 7, and the number of copies at each step'
+    - '\(L\): number of levels, 5 or 4'
+    - '\(p\): sets how many links tie the copies to the centre'
+  simulation: >-
+    The stochastic version of the model. A chosen node links to one node of the central module, picked in proportion to its degree.
+    The paper uses cliques of five; here the size runs from 4 to 7, and \(p\) (0.93 down to 0.62) is solved for so that there are 4000 links.
+    Only the first 1000 nodes are kept, out of 1024, 3125, 1296 and 2401. This is the same as stopping the last round of copying early.
+  look_for: Small blocks on the diagonal of the matrix, larger faint blocks around them, and flags of links pointing back to the first module.
+  finite_size: With only four or five levels the hierarchy has few steps, and the largest hubs have fewer than 30 links.
+  references:
+    - {cite: 'Ravasz, E. & Barabási, A.-L. (2003). Hierarchical organization in complex networks. Physical Review E 67, 026112.', doi: 10.1103/PhysRevE.67.026112}
+
+song_havlin_makse:
+  description: >-
+    Growth as zooming in: at each step every node turns out to be a small cluster, a hub surrounded by new nodes in proportion to its degree.
+    What was one link between two nodes must now run between two clusters. If hubs stay linked to hubs, the network stays compact.
+    If the links move to ordinary members, hubs repel each other and the network becomes stretched out and fractal.
+  equations:
+    - 'N(t+1) = N(t) + 2m\,E(t)'
+    - 'E(t+1) = \left[\,x + 2m(1+y)\,\right] E(t)'
+  where:
+    - '\(N, E\): number of nodes and links'
+    - '\(m = 8\): new nodes per link of the old node'
+    - '\(y\): extra links per new node inside its cluster, 1.5 to 3'
+    - '\(x\): links between two clusters for each old link, 1 to 27'
+    - '\(e\): chance that the hubs of two clusters stay linked directly'
+  simulation: >-
+    The minimal model of the paper makes trees, so this uses its published extension with loops (\(x\) and \(y\)), which alone can reach a mean degree of 8.
+    Two steps of growth from a single link. The four networks are: hubs linked (\(e = 1\)), hubs apart (\(e = 0\)), and two with fewer links inside clusters and more between them.
+    The natural size is 1058, 1074 or 1090. One whole cluster and one further node are removed to leave 1000.
+  look_for: About seventeen dark blocks on the diagonal of the matrix. In the first two they are almost cut off from one another; in the last two whole pairs of blocks are joined by a haze.
+  finite_size: At this density two steps already give 1000 nodes, so neither the fractal dimension nor the power-law degrees of the large model can be seen.
+  references:
+    - {cite: 'Song, C., Havlin, S. & Makse, H. A. (2006). Origins of fractality in the growth of complex networks. Nature Physics 2, 275–281.', doi: 10.1038/nphys266}
+
+fractal_points:
+  description: >-
+    Scatter a thousand points evenly over a fractal, and link those that are close.
+    The network inherits the holes of the fractal at every scale, so it is harder to cross than a sheet or a solid of the same size.
+    The dimension, which says how the number of nodes grows with distance, need not be a whole number.
+  equations:
+    - 'u \sim v \iff \lvert x_u - x_v \rvert < r'
+    - 'D = \frac{\ln n}{\ln b}'
+  where:
+    - '\(x_u\): position of node \(u\); \(r\): distance that gives exactly 4000 links'
+    - '\(n\): number of copies of itself the fractal is made of; \(b\): how many times smaller each copy is'
+    - '\(D\): fractal dimension'
+  simulation: >-
+    In order of dimension: Koch curve (1.26), Vicsek cross (1.46), Sierpinski gasket (1.58), Sierpinski carpet (1.89), Sierpinski tetrahedron (2), random cascade (2.32), Menger sponge (2.73).
+    The cascade keeps five of the eight parts of a cube at random, again and again.
+    Points are spread evenly: point \(j\) falls at random within the \(j\)-th of 1000 equal pieces.
+    The reference is about statistical physics on fractal lattices; linking scattered points is our choice, because it lets every fractal have the same density.
+  look_for: The fractal itself in the drawing. In the matrix, a dark diagonal with small satellites at every scale.
+  finite_size: The sample resolves two to six levels of detail, fewest for the sponge, which looks nearly solid.
+  references:
+    - {cite: 'Gefen, Y., Mandelbrot, B. B. & Aharony, A. (1980). Critical Phenomena on Fractal Lattices. Physical Review Letters 45, 855–858.', doi: 10.1103/PhysRevLett.45.855}
+    - {cite: 'Mandelbrot, B. B. (1982). The Fractal Geometry of Nature. W. H. Freeman.', isbn: 978-0-7167-1186-5}
+
+cartesian_product:
+  description: >-
+    Multiply two or three small networks together. A node of the product is a choice of one node from each factor, like coordinates.
+    In the Cartesian product a link changes one coordinate at a time, so a ring times a ring is a torus.
+    In the tensor product every coordinate must change at once.
+  equations:
+    - 'k_{(u, v)} = k_u + k_v \quad \text{(Cartesian)}, \qquad k_{(u, v)} = k_u\, k_v \quad \text{(tensor)}'
+    - '\mathrm{diam}(G \,\square\, H) = \mathrm{diam}(G) + \mathrm{diam}(H)'
+  where:
+    - '\(k\): degree'
+    - '\(G, H\): the factors; \(\square\): Cartesian product'
+    - '\(\mathrm{diam}\): largest distance between two nodes'
+  simulation: >-
+    Cartesian: two Petersen graphs and a ring of 10; a clique of 5 with rings of 10 and 20; rings of 25 and 5 with the complete bipartite graph on 4 + 4; a random cubic graph on 100 nodes with the complete bipartite graph on 5 + 5; two scale-free graphs of 40 and 25 nodes.
+    Tensor: two scale-free graphs of 40 and 25 nodes, which multiplies their hubs.
+  look_for: The same small pattern repeated all over the matrix, laid out according to a second pattern.
+  finite_size: The factors have 5 to 100 nodes, so a scale-free factor has only a few hubs.
+  references:
+    - {cite: 'Hammack, R., Imrich, W. & Klavžar, S. (2011). Handbook of Product Graphs (2nd ed.). CRC Press.', doi: 10.1201/b10959}
+
+cayley_graph:
+  description: >-
+    The nodes are the elements of a group, such as the symmetries of an object, and links show what a few basic moves do.
+    Rubik's cube gives a famous example: positions are nodes and twists are links.
+    Every node has an identical view of the network, however tangled it looks.
+  equations:
+    - 'g \sim g s, \qquad s \in S = S^{-1}, \quad |S| = 8'
+  where:
+    - '\(g\): an element of a group with 1000 elements'
+    - '\(S\): eight generators, drawn at random together with their inverses'
+  simulation: >-
+    Seven groups with 1000 elements, one commutative and six not: triples of numbers modulo 10; the symmetries of a 500-sided polygon; those of three pentagons; the Heisenberg group modulo 5 with \(\mathbb{Z}_8\) and with the quaternions; and two in which \(\mathbb{Z}_8\) turns \(\mathbb{Z}_{125}\) or \(\mathbb{Z}_5^2\).
+    Generators are redrawn until they reach the whole group.
+    The theorem in the reference is about random sets whose size grows with the logarithm of the group; eight is below that.
+  look_for: A single spike of degrees and a matrix of repeated tilted dashes, more scrambled than a ring's stripes but clearly not random.
+  finite_size: Close to a random regular graph in most statistics; the giveaway is that all nodes are exactly alike.
+  references:
+    - {cite: 'Alon, N. & Roichman, Y. (1994). Random Cayley graphs and expanders. Random Structures & Algorithms 5, 271–284.', doi: 10.1002/rsa.3240050203}
+
+paley:
+  description: >-
+    Take the numbers modulo a prime, and link two if their difference belongs to a special multiplicative set.
+    With the squares as the special set this is the Paley graph, which has no randomness at all yet behaves like a coin-flip network.
+    Here the special set is much smaller, only eight numbers, so the network is sparse.
+  equations:
+    - 'u \sim v \iff (u - v)^{8} \equiv 1 \pmod{1009}'
+    - 'u \sim v \iff (u + v)^{8} \equiv 1 \pmod{1009}'
+  where:
+    - '\(u, v\): integers modulo the prime 1009'
+    - 'the solutions of \(z^8 \equiv 1\) are the 126th powers, since \(1008 = 8 \times 126\)'
+  simulation: >-
+    Two networks, one using differences and one using sums. A third would repeat one of them, because no other prime close enough to 1000 works at this density.
+    Nine nodes are left out: the last nine numbers for the difference network; for the sum network, zero and the eight numbers that would be linked to themselves.
+    Eight links per node is far below the density at which the theorems about random-like behaviour apply.
+  look_for: Eight straight stripes in the matrix, parallel to the diagonal for differences and crossing it for sums, at irregular spacings.
+  finite_size: Locally the difference network is a four-dimensional grid folded up, not a random graph.
+  references:
+    - {cite: 'Chung, F. R. K., Graham, R. L. & Wilson, R. M. (1989). Quasi-random graphs. Combinatorica 9, 345–362.', doi: 10.1007/BF02125347}
+    - {cite: 'Lim, T. K. & Praeger, C. E. (2009). On generalised Paley graphs and their automorphism groups. Michigan Mathematical Journal 58, 293–308 (arXiv preprint 2006).', doi: 10.48550/arXiv.math/0605252}
+
+de_bruijn:
+  description: >-
+    Each node is a word, and arrows lead to the words you can get by dropping the first letter and adding a new one at the end.
+    From any word you can spell out any other in a few moves, so the network has the shortest routes that four arrows per node allow, or nearly so.
+    Such networks are used to wire computers together and to piece genomes together from short reads.
+  equations:
+    - 'u \to q\,u + r + i \pmod{1000}, \qquad i = 0, 1, 2, 3'
+  where:
+    - '\(u\): number of the node, read as a word'
+    - '\(q\): how far the word is shifted; 4 gives the de Bruijn graph and \(-4\) the Kautz graph'
+    - '\(r\): offset, 0, or \(-4\) for the Kautz graph'
+  simulation: >-
+    The generalised versions exist for any number of nodes.
+    Four networks: \(q = 4\); \(q = -4\) with \(r = -4\); and two more of the wider "consecutive digraph" family, \(q = 2\) and \(q = 10\).
+    The last reads each number as three decimal digits, and the new digit can only be 0 to 3.
+    Four arrows from a node to itself are dropped, except in the Kautz case, which has none.
+    In the first two no node is more than five arrows from any other.
+  look_for: A few straight sloping lines in the matrix, not parallel to the diagonal.
+  finite_size: The words are only about five letters long. Without its arrows the first network is hard to tell from a random one of the same degrees.
+  references:
+    - {cite: 'Du, D.-Z. & Hwang, F. K. (1988). Generalized de Bruijn digraphs. Networks 18, 27–38.', doi: 10.1002/net.3230180105}
+    - {cite: 'Imase, M. & Itoh, M. (1981). Design to Minimize Diameter on Building-Block Network. IEEE Transactions on Computers C-30, 439–442.', doi: 10.1109/TC.1981.1675809}
+    - {cite: 'Chang, G. J., Hwang, F. K. & Tong, L.-D. (1999). The consecutive-4 digraphs are Hamiltonian. Journal of Graph Theory 31, 1–6.', doi: '10.1002/(SICI)1097-0118(199905)31:1<1::AID-JGT1>3.0.CO;2-I'}
+
+number_theoretic:
+  description: >-
+    The nodes are ordinary whole numbers, and arithmetic decides who is linked.
+    Nothing is random, but some of the networks look it, because prime numbers are hard to predict.
+    Large primes are loners in some of them, while numbers with many factors are hubs.
+  equations:
+    - 'u \mid v; \qquad \frac{uv}{\gcd(u,v)^2} \le 20; \qquad |u - v| = k^4; \qquad u + v = k^2; \qquad 2032 \mid uv'
+  where:
+    - '\(u, v\): the numbers of two nodes; \(k\): any whole number'
+    - '\(u \mid v\): \(u\) divides \(v\); \(\gcd\): greatest common divisor'
+  simulation: >-
+    Five rules. One number divides the other (5 to 1004, a range chosen for its 4004 links).
+    The ratio of the two is simple, like the intervals of musical harmony (1 to 1000).
+    The difference is a fourth power (1 to 1000).
+    The sum is a square (1454 to 2453).
+    The product is a multiple of 2032, among numbers that share a factor with 2032: the zero-divisor graph. There are 1023 of these, and 23 that have a single link are left out.
+    Only the first and last are published network models as far as we know; the others use the same idea.
+  look_for: Matrices drawn with a ruler, with fans of straight lines from the corner, stripes, or cross-hatching.
+  finite_size: In the first network every prime above 502 has no partner in range; in the second the network is split into many pieces.
+  references:
+    - {cite: 'Shekatkar, S. M., Bhagwat, C. & Ambika, G. (2015). Divisibility patterns of natural numbers on a complex network. Scientific Reports 5, 14280.', doi: 10.1038/srep14280}
+    - {cite: 'Anderson, D. F. & Livingston, P. S. (1999). The Zero-Divisor Graph of a Commutative Ring. Journal of Algebra 217, 434–447.', doi: 10.1006/jabr.1998.7840}
+
+extremal_shapes:
+  description: >-
+    Fifteen ways to spend the same 4000 links on 1000 nodes as lopsidedly as possible: everything on a few hubs, everything on one dense clump, or beads on a long string.
+    Shapes like these are where averages mislead and where graph theorists look for record breakers.
+    A walker wandering at random on a clique with a long tail, for example, takes an extraordinarily long time to find the tip.
+  equations:
+    - '\binom{79}{2} + 921 = 4002, \qquad 2\binom{56}{2} + 889 = 3969'
+    - '4 \times 996 = 3984, \qquad 51 \times 61 + 888 = 3999'
+  where:
+    - '\(\binom{n}{2}\): number of links in a clique of \(n\) nodes'
+    - '\(a \times b\): number of links when \(a\) nodes are each linked to \(b\) others, a complete bipartite graph or biclique'
+  simulation: >-
+    Hubs: (1) four hubs linked to all 996 others; (2) the same with the hubs linked to each other; (3) a hub in a ring where everyone knows six neighbours; (4) a windmill of 143 cliques sharing one node.
+    Cliques: (5) a clique of 79 with 921 leaves on one node, a pineapple; (6) the same clique with the 921 shared out as 79 tails; (7) two cliques of 56 joined by a path, a barbell; (8) a clique of 79 with one tail of 921, a lollipop.
+    More: (9) a biclique of 51 and 61 with a tail of 888; (10) two bicliques of 5 and 376 joined by a path of 238; (11) layers of 3, 10, 2 and 10 nodes in turn, each fully linked to the next; (12) eleven cliques of 14 to 34 nodes threaded on a string; (13) ten windmills joined in a ring by ordinary members; (14) four bosses over ten teams of four, with 956 followers who each answer to one whole team; (15) a clique of 79 whose members share out 921 leaves.
+    Link counts are 3969 to 4010. The proportions follow from the number of links and are not the record-breaking ones.
+  look_for: A nearly empty matrix with a few solid blocks, thin black borders, or a staircase along the diagonal, and a degree distribution with only a handful of different values.
+  finite_size: These are exact constructions, so nothing is hidden. The longest shortest path runs from 2 links to 922.
+  references:
+    - {cite: 'Ghosh, A., Boyd, S. & Saberi, A. (2008). Minimizing Effective Resistance of a Graph. SIAM Review 50, 37–66.', doi: 10.1137/050645452}
+    - {cite: 'Brightwell, G. & Winkler, P. (1990). Maximum hitting time for random walks on graphs. Random Structures & Algorithms 1, 263–276.', doi: 10.1002/rsa.3240010303}
+    - {cite: 'Tait, M. & Tobin, J. (2017). Three conjectures in extremal spectral graph theory. Journal of Combinatorial Theory, Series B 126, 137–161.', doi: 10.1016/j.jctb.2017.04.006}
+
+block_tree:
+  description: >-
+    Small dense blocks hang together by single shared nodes, and never close into a loop of blocks: a tree whose branches are clumps instead of links.
+    When the blocks are cliques, the friends of a friend are nearly always friends. When they are bicliques, two groups in which everyone knows the whole other group and nobody in their own, there is not one triangle.
+    Every shared node is a weak point: remove it and the network falls apart.
+  equations:
+    - 'N = 1 + \sum_{j=1}^{B} (n_j - 1)'
+    - '\frac{1}{8 - 1}\binom{8}{2} = 4, \qquad \frac{7 \times 8}{15 - 1} = 4, \qquad \frac{6 \times 10}{16 - 1} = 4'
+  where:
+    - '\(B\): number of blocks, 143 cliques or 71 bicliques; \(n_j\): number of nodes in block \(j\)'
+    - 'the second line gives links per node added by a clique of 8, a biclique of 7 and 8, and a biclique of 6 and 10: always four'
+  simulation: >-
+    The first four networks are made of cliques of 8 (and one of 6), the last four of 66 bicliques of 7 and 8 and five of 6 and 10. Block sizes are fixed by the number of links.
+    Each set of four has the same tree shapes. Path: every block hangs on the one before. Uniform: every possible tree of blocks is equally likely.
+    Preferential: a new block prefers a node that is already shared by many. Star: the members of one central block carry all the others.
+    The uniform trees come from a random code, like Prüfer's for ordinary trees. The preferential rule is our own choice.
+  look_for: Small solid squares along the diagonal of the matrix and almost nothing else; or, for bicliques, small squares in which two opposite quarters are empty.
+  finite_size: With 71 to 143 blocks the trees are small, so the preferential ones have a few clear hubs but no measurable power law.
+  references:
+    - {cite: "Husimi, K. (1950). Note on Mayers' Theory of Cluster Integrals. The Journal of Chemical Physics 18, 682–684.", doi: 10.1063/1.1747725}
+    - {cite: 'Harary, F. (1963). A Characterization of Block-Graphs. Canadian Mathematical Bulletin 6, 1–6.', doi: 10.4153/CMB-1963-001-x}
+    - {cite: "Leroux, P. (2004). Enumerative problems inspired by Mayer's theory of cluster integrals. The Electronic Journal of Combinatorics 11, R32.", doi: 10.48550/arXiv.math/0401001}
+
+function_system:
+  description: >-
+    Take the numbers 0 to 999 and four rules, each of which turns a number into another.
+    Every number points to its four images.
+    Simple arithmetic rules can make a network that looks random and mixes fast, or one with visible order, and rules that are not one-to-one leave some numbers that nothing points to.
+  equations:
+    - 'x \to f_1(x),\; f_2(x),\; f_3(x),\; f_4(x) \pmod{1000}'
+  where:
+    - '\(x\): a number from 0 to 999'
+    - '\(f_1, \dots, f_4\): the four rules'
+  simulation: >-
+    Six choices: four random functions; four random permutations; x + 1, x − 1, 3x and 667x (which undoes 3x); four random rules ax + b with a prime to 1000; 2x, 2x + 1, 3x and 3x + 1; and x² + b with four random b.
+    Where two rules agree, or a rule leaves a number unchanged, the link is merged or dropped, which costs 0 to 12 of the 4000.
+  look_for: Nearly every node sends exactly four arrows. The matrix shows straight sloping lines in some networks and even speckle or vertical stripes in others.
+  finite_size: >-
+    All six are well connected with paths of a few steps, so the random ones cannot be told from the best arithmetic ones by distances alone.
+    Repeated steps and multiplications do lose their mixing as the range of numbers grows, but 1000 is too small to show it.
+  references:
+    - {cite: 'Klawe, M. (1984). Limitations on explicit constructions of expanding graphs. SIAM Journal on Computing 13, 156–166.', doi: 10.1137/0213011}
+    - {cite: 'Flajolet, P. & Odlyzko, A. M. (1990). Random mapping statistics. Advances in Cryptology — EUROCRYPT ’89, 329–354.', doi: 10.1007/3-540-46885-4_34}
+    - {cite: 'Friedman, J. (2008). A proof of Alon’s second eigenvalue conjecture and related problems. Memoirs of the American Mathematical Society 195, no. 910.', doi: 10.1090/memo/0910}

@@ -1,0 +1,93 @@
+measurement_error:
+  description: >-
+    Real networks are measured, and measurements go wrong.
+    Here a network from this collection has lost some of its links and gained the same number of false ones.
+    Compare it with its parent, which is named in the settings.
+  equations: ['E_{\mathrm{seen}} = (E \setminus E_{\mathrm{missed}}) \cup E_{\mathrm{false}}, \qquad |E_{\mathrm{missed}}| = |E_{\mathrm{false}}| = f\,|E|']
+  where:
+    - '\(E\): links of the parent network'
+    - '\(f\): share of links that are wrong, from 0.05 to 0.5'
+  simulation: Missed links are chosen at random among the links, false ones at random among the empty pairs. The two are made equal in number so that density does not change; in real data they rarely are.
+  look_for: A clear structure under an even dusting of stray links.
+  finite_size: Three quarters of the empty pairs of a sparse network would have to be tested to find one missing link, so even a tiny rate of false positives swamps the true links. The equal numbers used here are kind.
+  references:
+    - {cite: 'Newman, M. E. J. (2018). Network structure from rich but noisy data. Nature Physics 14, 542–545.', doi: 10.1038/s41567-018-0076-1}
+
+partly_rewired:
+  description: >-
+    Pairs of links swap partners, so that every node keeps exactly as many links as it had.
+    Done thoroughly, this is the standard way to ask which properties of a network follow from its degrees alone.
+    Done in part, it shows how quickly each property disappears.
+  equations: ['(a - b),\ (c - d) \;\to\; (a - d),\ (c - b)']
+  where: ['\(a, b, c, d\): four different nodes; a swap that would repeat a link is skipped']
+  simulation: The parent is a network of this collection, named in the settings. Swaps go on until the stated share of links has changed. A share of 1 means twenty attempted swaps per link; some of the original links then remain by chance, most of all between hubs.
+  look_for: Degrees that belong to one kind of network and wiring that belongs to another.
+  finite_size: A network with very large hubs has few ways to be rewired. In the extreme case of a threshold graph the degrees fix every link.
+  references:
+    - {cite: 'Maslov, S. & Sneppen, K. (2002). Specificity and Stability in Topology of Protein Networks. Science 296, 910–913.', doi: 10.1126/science.1065103}
+
+sampled:
+  description: >-
+    Often only part of a network can be seen, and what is seen depends on how one looks.
+    Here 1000 nodes are taken from a network of 8000, by asking people for their friends, by following links at random, or by picking nodes or links blindly.
+    Crawlers find the hubs first.
+  equations: []
+  where: []
+  simulation: >-
+    The large network is grown by preferential attachment, made of groups of 100, or made of points in the plane.
+    All links among the 1000 chosen nodes are kept. The density of the large network is solved for so that about 4000 remain.
+    The random walk returns to its start with probability 0.15 at each step.
+    Nodes are stored in the order in which they were reached.
+  look_for: Links crowd towards the first rows of the matrix, or the network looks like the inside of something with a ragged edge.
+  finite_size: The parents differ in density, because a crawler keeps far more links than a blind draw.
+  references:
+    - {cite: 'Leskovec, J. & Faloutsos, C. (2006). Sampling from large graphs. Proceedings of the 12th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 631–636.', doi: 10.1145/1150402.1150479}
+
+sparsified:
+  description: >-
+    One dense weighted network with ten groups has been cut from 20,000 links to 4000 in five different ways.
+    The five results share a parent and a size, so any difference between them comes from the rule.
+    Which links count as important depends on the question.
+  equations:
+    - 'p_{uv} = \left(1 - \frac{w_{uv}}{s_u}\right)^{k_u - 1} \quad \text{(disparity filter)}'
+    - 'q_{uv} \propto w_{uv} R_{uv} \quad \text{(effective resistance)}'
+  where:
+    - '\(w_{uv}\): weight of the link; \(s_u\): sum of the weights at node \(u\); \(k_u\): its number of links'
+    - '\(p_{uv}\): how surprising the weight is if node \(u\) spread its strength at random; the smallest are kept'
+    - '\(q_{uv}\): chance that a link is sampled'
+    - '\(R_{uv}\): resistance between the two nodes if every link were a resistor with conductance \(w_{uv}\)'
+  simulation: >-
+    The rules are: the strongest links overall, the disparity filter, the links that rank highest at one of their two ends, sampling by effective resistance, and one maximum spanning tree after another.
+    In the resistance version kept links are reweighted by one over their chance of being kept. The theory asks for sampling with replacement; here links are drawn without.
+    The spanning trees use the strongest links that connect everything, are then removed, and the next tree is found.
+  look_for: Groups along the diagonal, with weights that are cut off at some level or are not.
+  finite_size: 4000 links is about half of what the resistance theory needs before it promises anything for 1000 nodes.
+  references:
+    - {cite: 'Serrano, M. Á., Boguñá, M. & Vespignani, A. (2009). Extracting the multiscale backbone of complex weighted networks. Proceedings of the National Academy of Sciences 106, 6483–6488.', doi: 10.1073/pnas.0808904106}
+    - {cite: 'Spielman, D. A. & Srivastava, N. (2011). Graph Sparsification by Effective Resistances. SIAM Journal on Computing 40, 1913–1926.', doi: 10.1137/080734029}
+
+union:
+  description: >-
+    The same nodes can be linked for two unrelated reasons: neighbours on a street who also share flight routes.
+    Here two networks of about 2000 links each, made in different ways, are laid on top of each other and the difference is forgotten.
+    Two unrelated grids laid together look almost random, although every link follows a rule.
+  equations: ['E = E_1 \cup E_2']
+  where: ['\(E_1, E_2\): links of the two layers']
+  simulation: Nodes are matched at random between the layers, except where one layer has no order of its own. Links that occur in both layers are counted once, and the second layer is made slightly larger to give about 4000 in all.
+  look_for: A crisp pattern in the matrix with a second, unrelated texture over it.
+  finite_size: About one link in 500 belongs to both layers by chance.
+  references:
+    - {cite: 'Kivelä, M., Arenas, A., Barthelemy, M., Gleeson, J. P., Moreno, Y. & Porter, M. A. (2014). Multilayer networks. Journal of Complex Networks 2, 203–271.', doi: 10.1093/comnet/cnu016}
+
+patchwork:
+  description: >-
+    Each module of the network was made in a different way: a random graph, a hub-and-spoke growth, neighbours in space, a ring, a two-sided network, a core with a periphery, or a chain of cliques.
+    A few random links join them.
+    A single summary number describes none of the parts.
+  equations: []
+  where: []
+  simulation: Between two and seven modules of equal size, each with about four links per node, joined by about 30 to 400 random links that also bring the total to 4000. The construction is ours.
+  look_for: Squares along the diagonal of the matrix with visibly different textures.
+  finite_size: The smallest modules have 143 nodes, which is few for a hub distribution or a small world.
+  references:
+    - {cite: 'Peel, L., Delvenne, J.-C. & Lambiotte, R. (2018). Multiscale mixing patterns in networks. Proceedings of the National Academy of Sciences 115, 4057–4062.', doi: 10.1073/pnas.1713019115}

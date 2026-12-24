@@ -1,0 +1,23 @@
+{
+ "10.1073/pnas.0400087101|Barrat, A., Barthélemy, M., Pastor-Satorras, R. & Vespignani, A. (2004). The architecture of complex weighted networks. Proceedings of the National Academy of Sciences 101, 3747–3752.": "ok",
+ "10.1103/PhysRevLett.92.228701|Barrat, A., Barthélemy, M. & Vespignani, A. (2004). Weighted Evolving Networks: Coupling Topology and Weight Dynamics. Physical Review Letters 92, 228701.": "ok",
+ "10.1103/PhysRevLett.99.228701|Kumpula, J. M., Onnela, J.-P., Saramäki, J., Kaski, K. & Kertész, J. (2007). Emergence of Communities in Weighted Networks. Physical Review Letters 99, 228701.": "ok",
+ "10.1086/225469|Granovetter, M. S. (1973). The Strength of Weak Ties. American Journal of Sociology 78, 1360–1380.": "ok",
+ "10.1016/j.neuron.2013.07.036|Ercsey-Ravasz, M., Markov, N. T., Lamy, C., Van Essen, D. C., Knoblauch, K., Toroczkai, Z. & Kennedy, H. (2013). A Predictive Network Model of Cerebral Cortical Connectivity Based on a Distance Rule. Neuron 80, 184–197.": "ok",
+ "10.1016/j.physrep.2010.11.002|Barthélemy, M. (2011). Spatial networks. Physics Reports 499, 1–101.": "ok",
+ "10.1093/comnet/cnu026|Aicher, C., Jacobs, A. Z. & Clauset, A. (2014). Learning latent block structure in weighted networks. Journal of Complex Networks 3, 221–248.": "ok",
+ "10.1109/TNSE.2015.2490580|Lelarge, M., Massoulié, L. & Xu, J. (2015). Reconstruction in the Labelled Stochastic Block Model. IEEE Transactions on Network Science and Engineering 2, 152–163.": "ok",
+ "10.1088/1367-2630/11/7/073005|Garlaschelli, D. (2009). The weighted random graph model. New Journal of Physics 11, 073005.": "ok",
+ "10.1088/1367-2630/16/4/043022|Mastrandrea, R., Squartini, T., Fagiolo, G. & Garlaschelli, D. (2014). Enhanced reconstruction of weighted networks from strengths and degrees. New Journal of Physics 16, 043022.": "ok",
+ "10.1073/pnas.0808904106|Serrano, M. Á., Boguñá, M. & Vespignani, A. (2009). Extracting the multiscale backbone of complex weighted networks. Proceedings of the National Academy of Sciences 106, 6483–6488.": "ok",
+ "10.1103/PhysRevLett.87.278701|Goh, K.-I., Kahng, B. & Kim, D. (2001). Universal Behavior of Load Distribution in Scale-Free Networks. Physical Review Letters 87, 278701.": "ok",
+ "10.1080/0022250X.2001.9990249|Brandes, U. (2001). A faster algorithm for betweenness centrality. The Journal of Mathematical Sociology 25, 163–177.": "ok",
+ "10.1037/h0046049|Cartwright, D. & Harary, F. (1956). Structural balance: a generalization of Heider's theory. Psychological Review 63, 277–293.": "ok",
+ "10.1177/001872676702000206|Davis, J. A. (1967). Clustering and Structural Balance in Graphs. Human Relations 20, 181–187.": "ok",
+ "10.1088/0305-4608/5/5/017|Edwards, S. F. & Anderson, P. W. (1975). Theory of spin glasses. Journal of Physics F: Metal Physics 5, 965–974.": "ok",
+ "10.1088/0022-3719/18/15/013|Viana, L. & Bray, A. J. (1985). Phase diagrams for dilute spin glasses. Journal of Physics C: Solid State Physics 18, 3037–3051.": "ok",
+ "10.1080/01621459.2017.1341413|Crane, H. & Dempsey, W. (2018). Edge Exchangeable Models for Interaction Networks. Journal of the American Statistical Association 113, 1311–1326.": "ok",
+ "10.1103/PhysRevE.72.036121|Antal, T., Krapivsky, P. L. & Redner, S. (2005). Dynamics of social balance on networks. Physical Review E 72, 036121.": "ok",
+ "10.1103/PhysRevLett.111.138701|Hu, D. & Cai, D. (2013). Adaptation and Optimization of Biological Transport Networks. Physical Review Letters 111, 138701.": "ok",
+ "10.1126/science.1177894|Tero, A., Takagi, S., Saigusa, T., Ito, K., Bebber, D. P., Fricker, M. D., Yumiki, K., Kobayashi, R. & Nakagaki, T. (2010). Rules for Biologically Inspired Adaptive Network Design. Science 327, 439–442.": "ok"
+}

@@ -1,0 +1,347 @@
+sbm_assortative:
+  description: >-
+    Every node belongs to one group, and the chance of a link depends only on the groups of the two nodes.
+    Here links are likelier inside a group than between groups, which is the textbook picture of communities.
+    The contrast ranges from so weak that no efficient method is known to recover the groups, to nearly separate groups.
+  equations:
+    - 'P(u \sim v) = \frac{c_{\mathrm{in}}}{N} \text{ if } g_u = g_v, \quad \frac{c_{\mathrm{out}}}{N} \text{ otherwise}'
+    - '\text{detectability} = \frac{|c_{\mathrm{in}} - c_{\mathrm{out}}|}{q\sqrt{c}}'
+  where:
+    - '\(g_u\): group of node \(u\)'
+    - '\(c_{\mathrm{in}}, c_{\mathrm{out}}\): scaled link probabilities inside and between groups'
+    - '\(q\): number of groups, 2 to 40'
+    - '\(c = 8\): mean degree'
+  simulation: >-
+    Independent links, conditioned on there being exactly 4000.
+    Seven networks have equal groups, with detectability from 0.6 to 2.55; one of them lies below 1. The other has six groups of random, unequal sizes and the same link probabilities for all, so larger groups have higher degrees.
+    Nodes are stored group by group.
+  look_for: Dark squares along the diagonal of the matrix, all evenly speckled inside. A drawing shows separate clumps only when the contrast is strong. Degrees are close to Poisson.
+  finite_size: The detectability limit is sharp only for infinite networks. With mean degree 8 the ratio cannot exceed 2.83, reached when no link crosses between groups. One network hides its groups below the limit, so failing to find them is the right answer.
+  references:
+    - {cite: 'Holland, P. W., Laskey, K. B. & Leinhardt, S. (1983). Stochastic blockmodels: First steps. Social Networks 5, 109–137.', doi: 10.1016/0378-8733(83)90021-7}
+    - {cite: 'Decelle, A., Krzakala, F., Moore, C. & Zdeborová, L. (2011). Asymptotic analysis of the stochastic block model for modular networks and its algorithmic applications. Physical Review E 84, 066106.', doi: 10.1103/PhysRevE.84.066106}
+
+sbm_disassortative:
+  description: >-
+    Groups can also be defined by whom their members link to rather than by linking to each other.
+    In these networks nodes avoid their own group: buyers and sellers, or predators and prey.
+    A method that only looks for dense clumps finds nothing here, although the pattern can be just as strong.
+  equations:
+    - 'P(u \sim v) = \omega_{g_u g_v}, \qquad \omega_{rr} < \omega_{rs}'
+  where:
+    - '\(g_u\): group of node \(u\)'
+    - '\(\omega_{rs}\): probability of a link between a node of group \(r\) and a node of group \(s\)'
+  simulation: >-
+    The same block model with other patterns, always with exactly 4000 links.
+    Three networks have equal groups that all avoid themselves equally (two or three groups, detectability 1.4 to 2.83).
+    The others are a ring of six groups that link only to their two neighbours, ten groups with three random partner groups each, and a group of 100 linked only to the other 900.
+  look_for: Dark squares away from the diagonal of the matrix, and pale squares on it. The drawing is an unremarkable ball.
+  finite_size: >-
+    With \(q\) equal groups that avoid themselves completely the detectability ratio is \(\sqrt{8}/(q-1)\), so at this density four or more such groups are already below the limit. This is why the larger examples have a more specific pattern.
+  references:
+    - {cite: 'Holland, P. W., Laskey, K. B. & Leinhardt, S. (1983). Stochastic blockmodels: First steps. Social Networks 5, 109–137.', doi: 10.1016/0378-8733(83)90021-7}
+    - {cite: 'Peixoto, T. P. (2017). Nonparametric Bayesian inference of the microcanonical stochastic block model. Physical Review E 95, 012317.', doi: 10.1103/PhysRevE.95.012317}
+
+block_chain:
+  description: >-
+    Blocks stand in a row or a ring, and nodes link at random to nodes of the next block, in some networks also to their own.
+    Locally this is as random as a network can be, with few triangles or none.
+    But nothing jumps ahead, so getting from one end to the other means passing through every block between, and distances are long.
+  equations:
+    - 'P(u \sim v) = p \text{ if } |b_u - b_v| = 1 \ (\text{or } b_u = b_v), \quad 0 \text{ otherwise}'
+    - 'd(u, v) \ge |b_u - b_v|, \qquad \langle |b_u - b_v| \rangle \approx \tfrac{L}{3} \text{ (row)}, \ \tfrac{L}{4} \text{ (ring)}'
+  where:
+    - '\(b_u\): block of node \(u\), counted along the chain (and around it, for a ring)'
+    - '\(L\): number of blocks, 15 to 100'
+    - '\(p\): link probability, set by the 4000 links'
+    - '\(d(u, v)\): number of steps on the shortest path; the averages are for blocks of equal width'
+  simulation: >-
+    A block model with one link probability for all allowed pairs, conditioned on exactly 4000 links.
+    Three networks have links within blocks too: a row of 15, a ring of 20, and a row of 30 with random widths. Three have none: a ring of 45, a row of 80 whose blocks alternate between 4 and 21 nodes, and a row of 100.
+    The construction follows the chains of coupled random graphs used in statistical physics; the numbers of blocks and their widths are our choice. The exact average block separation is stored with the parameters.
+  look_for: A narrow staircase of squares along the diagonal of the matrix, doubled when blocks have no links of their own. The drawing is a rope or a hoop; a hoop's matrix also has a small square in each of the two far corners.
+  finite_size: With 1000 nodes a long chain must be narrow. At 100 blocks there are ten nodes in each, linked to about 40 per cent of the next block. In the shortest chains, distances are less than twice those of a random graph.
+  references:
+    - {cite: 'Holland, P. W., Laskey, K. B. & Leinhardt, S. (1983). Stochastic blockmodels: First steps. Social Networks 5, 109–137.', doi: 10.1016/0378-8733(83)90021-7}
+    - {cite: 'Hassani, S. H., Macris, N. & Urbanke, R. (2013). Threshold Saturation in Spatially Coupled Constraint Satisfaction Problems. Journal of Statistical Physics 150, 807–850.', doi: 10.1007/s10955-012-0664-x}
+
+core_periphery:
+  description: >-
+    A densely linked core, and a periphery whose nodes link to the core more than to each other.
+    There is one centre rather than several communities.
+    The same idea can be graded, with shells that become steadily sparser towards the rim.
+  equations:
+    - 'p_{cc} > p_{cp} > p_{pp}'
+    - 'P(u \sim v) \propto (\max(x_u, x_v) + 0.05)^{-1.6} \quad \text{(continuous form)}'
+  where:
+    - '\(p_{cc}, p_{cp}, p_{pp}\): link probabilities within the core, between core and periphery, and within the periphery'
+    - '\(x_u\): depth of node \(u\), 0 in the centre and 1 at the rim'
+  simulation: >-
+    Six networks have two blocks, with cores of 40 to 400 nodes and core densities from 0.87 down to 0.025.
+    One has five nested shells in which density falls by about a factor of three per shell, set by the outer of the two shells. One is continuous.
+    The last two are our own graded versions of the published two-block and continuous ideas. All have exactly 4000 links.
+  look_for: A dark square in the top left corner of the matrix with paler bands along the top and left. In the drawing, a tight knot surrounded by a thin halo.
+  finite_size: Nodes of the core have higher degree, so degree alone already gives most of the answer. A few peripheral nodes are left with no link.
+  references:
+    - {cite: 'Borgatti, S. P. & Everett, M. G. (2000). Models of core/periphery structures. Social Networks 21, 375–395.', doi: 10.1016/S0378-8733(99)00019-2}
+    - {cite: 'Zhang, X., Martin, T. & Newman, M. E. J. (2015). Identification of core-periphery structure in networks. Physical Review E 91, 032803.', doi: 10.1103/PhysRevE.91.032803}
+
+multi_core_periphery:
+  description: >-
+    Several separate groups, each with a small core and a larger periphery of its own.
+    Peripheral nodes link to their own core but not to each other, so a group is held together entirely by its core.
+    Communities and core–periphery structure are present at the same time.
+  equations:
+    - 'P(u \sim v) = \theta_1 \text{ if } c_u = c_v \text{ and } u \text{ or } v \text{ is in the core}, \quad \theta_2 \text{ otherwise}'
+  where:
+    - '\(c_u\): the core–periphery pair that node \(u\) belongs to'
+    - '\(\theta_1 \gg \theta_2\): link probabilities'
+  simulation: >-
+    Two, four, five or ten pairs, with 12 to 20 per cent of each pair in its core, and 8 to 15 per cent of all links placed by the weak background probability.
+    The third network has pairs of unequal size and 200 nodes that belong to no pair. Exactly 4000 links.
+  look_for: A row of L-shaped corners along the diagonal of the matrix, where ordinary communities would give filled squares.
+  finite_size: Nodes that belong to no pair have a mean degree near 1, so some have no link at all.
+  references:
+    - {cite: 'Kojaku, S. & Masuda, N. (2017). Finding multiple core-periphery pairs in networks. Physical Review E 96, 052313.', doi: 10.1103/PhysRevE.96.052313}
+
+degree_corrected_sbm:
+  description: >-
+    A block model in which every node also has its own expected degree.
+    Groups can then contain both hubs and quiet nodes, as real communities do.
+    Methods that ignore this tend to split such networks into high-degree and low-degree nodes instead of the planted groups.
+  equations:
+    - 'A_{uv} \sim \mathrm{Poisson}(\theta_u \theta_v\, \omega_{g_u g_v})'
+    - '\omega_{rs} = \lambda\, \omega^{\mathrm{planted}}_{rs} + (1 - \lambda) \frac{\kappa_r \kappa_s}{2m}'
+  where:
+    - '\(\theta_u\): share of its group''s link ends that belong to node \(u\)'
+    - '\(\omega_{rs}\): expected number of links between groups \(r\) and \(s\)'
+    - '\(\kappa_r\): total degree of group \(r\); \(m = 4000\)'
+    - '\(\lambda\): strength of the planted pattern, 0.3 to 0.9'
+  simulation: >-
+    The mixing recipe of the paper, with 2 to 12 groups. One network has two levels of groups, one is a core and a periphery, and one has only two degree classes, in ratio 1 to 3. The others have power-law degrees with exponents from 2.5 to 3.5, cut off at 32 times the smallest.
+    Repeated links are merged and the count is conditioned to be 4000. Nodes are sorted by degree inside each group.
+    For the two-group networks, the parameters include the detectability ratio with the factor \(\langle k^2 \rangle / \langle k \rangle^2\) that broad degrees add.
+  look_for: Squares on the diagonal of the matrix, each darkest in its own top left corner. The degree distribution has a long tail.
+  finite_size: Merging repeated links costs the largest hubs some of their degree. The tail is too short to measure its exponent.
+  references:
+    - {cite: 'Karrer, B. & Newman, M. E. J. (2011). Stochastic blockmodels and community structure in networks. Physical Review E 83, 016107.', doi: 10.1103/PhysRevE.83.016107}
+    - {cite: 'Gulikers, L., Lelarge, M. & Massoulié, L. (2018). An impossibility result for reconstruction in the degree-corrected stochastic block model. The Annals of Applied Probability 28, 3002–3027.', doi: 10.1214/18-AAP1381}
+
+lfr:
+  description: >-
+    A standard test bed for community detection.
+    Both the degrees and the group sizes follow power laws, so small and large groups, hubs and quiet nodes, all occur together.
+    One number, the mixing, says what share of its links each node sends outside its own group.
+  equations:
+    - 'P(k) \propto k^{-\gamma}, \qquad P(s) \propto s^{-\beta}'
+    - 'k_u^{\mathrm{out}} \approx \mu\, k_u'
+  where:
+    - '\(k\): degree; \(s\): group size'
+    - '\(\gamma\): 2.2, 2.5 or 3; \(\beta\): 1, 1.5 or 2'
+    - '\(\mu\): mixing, from about 0.1 to 0.8'
+    - '\(k_u^{\mathrm{out}}\): number of links from node \(u\) to other groups'
+  simulation: >-
+    Our own implementation. Degrees come from a bounded power law with mean 8 and a maximum of 50, 60 or 80, and group sizes from a bounded power law conditioned on adding up to 1000.
+    Nodes are placed in random groups larger than their internal degree; a full group evicts a random member, who looks again.
+    The paper wires everything at random and then rewires until the mixing is right. Here each node's internal and external links are fixed first (rounded at random) and wired separately, which gives the same constraints directly. Degrees add up to 8000.
+  look_for: Many squares of graded size along the diagonal of the matrix, crossed by streaks from the hubs. As mixing rises, the squares fade and the streaks remain.
+  finite_size: With mean degree 8, less than in the paper's tests (15 to 25), groups become hard to find at a lower mixing than published curves suggest.
+  references:
+    - {cite: 'Lancichinetti, A., Fortunato, S. & Radicchi, F. (2008). Benchmark graphs for testing community detection algorithms. Physical Review E 78, 046110.', doi: 10.1103/PhysRevE.78.046110}
+
+hierarchical_random_graph:
+  description: >-
+    The nodes are the leaves of a branching tree, and every branching point carries a probability.
+    Two nodes are linked with the probability found at the point where their branches meet.
+    If that probability falls towards the root there are groups within groups at every scale; if it rises, nodes prefer distant branches.
+  equations:
+    - 'P(u \sim v) = p_{r}, \qquad r = \text{lowest common ancestor of } u \text{ and } v'
+    - 'p_r \propto n_r^{-a}'
+  where:
+    - '\(p_r\): probability at branching point \(r\)'
+    - '\(n_r\): number of nodes below \(r\)'
+    - '\(a\): how fast probability falls with size, from −1.2 (rising) to 1.1'
+  simulation: >-
+    The model allows any tree and any probabilities; the choices here are ours.
+    Four networks have a balanced tree with increasing \(a\). Two have trees that split at random, one of them with probabilities that also vary at random. One tree splits off 12 per cent at a time, and one alternates between sparse and dense levels.
+    Exactly 4000 links. The planted group of a node is its branch at the third level.
+  look_for: Squares inside squares inside squares along the diagonal of the matrix, darkening towards it.
+  finite_size: A tree on 1000 leaves has about ten levels. The lowest hold only one or two links per pair of twigs, so only the top five or six can be seen.
+  references:
+    - {cite: 'Clauset, A., Moore, C. & Newman, M. E. J. (2008). Hierarchical structure and the prediction of missing links in networks. Nature 453, 98–101.', doi: 10.1038/nature06830}
+
+nested_modules:
+  description: >-
+    Small tight groups sit inside larger, looser ones.
+    There are two correct answers to the question of what the communities are, one at each scale.
+    Dynamics on such a network settle first within the small groups and later within the large ones.
+  equations:
+    - 'z_1 + z_2 + z_{\mathrm{out}} = 8'
+  where:
+    - '\(z_1\): average number of links of a node inside its small group'
+    - '\(z_2\): links to the rest of its large group'
+    - '\(z_{\mathrm{out}}\): links to other large groups'
+  simulation: >-
+    The published construction with two levels, scaled from 256 nodes and mean degree 18 to 1000 nodes and mean degree 8.
+    There are 2 to 5 large groups, each made of 5 or 10 small ones of 20 to 50 nodes. Exactly 4000 links. Both levels are stored for each node.
+  look_for: Dark small squares inside pale large squares, at exactly two scales.
+  finite_size: With only 8 links to divide over three scales, one of the two levels is always weaker than in the original example.
+  references:
+    - {cite: 'Arenas, A., Díaz-Guilera, A. & Pérez-Vicente, C. J. (2006). Synchronization Reveals Topological Scales in Complex Networks. Physical Review Letters 96, 114102.', doi: 10.1103/PhysRevLett.96.114102}
+
+mixed_membership:
+  description: >-
+    A person can be partly a colleague, partly a neighbour and partly a cousin.
+    Each node has a set of shares over several groups, and for each possible link both ends pick a group afresh according to their shares.
+    Groups blur into each other as the shares become more even.
+  equations:
+    - '\pi_u \sim \mathrm{Dirichlet}(\alpha)'
+    - 'P(u \sim v) = \pi_u^{\mathsf{T}} B\, \pi_v'
+  where:
+    - '\(\pi_u\): membership shares of node \(u\), adding up to 1'
+    - '\(\alpha\): small values give nearly pure members, large values even mixtures; 0.05 to 0.3'
+    - '\(B\): link rates between groups'
+  simulation: >-
+    Undirected version of a model published for directed relations. Averaging over the picks gives the second equation, which is sampled directly with exactly 4000 links.
+    There are 3, 6 or 10 groups with link rates between groups 1 to 3 per cent of those inside. In the last network two groups link to each other and a third to itself.
+    Nodes are sorted by their largest share; all shares are stored.
+  look_for: Squares on the diagonal of the matrix that fade towards their lower right corners, with faint blocks between them.
+  finite_size: At the largest value of \(\alpha\) many nodes are mixtures and the groups are already faint. With still larger values the network could not be told from a purely random one, so none are included.
+  references:
+    - {cite: 'Airoldi, E. M., Blei, D. M., Fienberg, S. E. & Xing, E. P. (2008). Mixed Membership Stochastic Blockmodels. Journal of Machine Learning Research 9, 1981–2014.', no_doi: 'The journal does not register DOIs for this volume'}
+
+affiliation_overlap:
+  description: >-
+    Nodes belong to any number of groups, and each group two nodes share gives them another chance to be linked.
+    Places where groups overlap are therefore denser than the groups themselves, the opposite of what many community-detection methods assume.
+  equations:
+    - 'P(u \sim v) = 1 - (1 - \varepsilon) \prod_{c \in C_{uv}} (1 - p_c)'
+  where:
+    - '\(C_{uv}\): the groups that \(u\) and \(v\) share'
+    - '\(p_c\): chance of a link created by group \(c\)'
+    - '\(\varepsilon\): small background probability for any pair'
+  simulation: >-
+    Memberships are planted here, since the model takes them as given. The layouts are a ring of 12 overlapping groups, two large overlapping groups, 30 groups with random membership of about 1.3, 2 or 3 groups per node, and groups inside groups.
+    Larger groups are looser, \(p_c \propto (s_c - 1)^{-0.8}\) for group size \(s_c\). A background expected to give 240 links joins everything. The overall scale of \(p_c\) is set so that there are 4000 links.
+  look_for: Squares on the diagonal of the matrix that overlap at their corners, darker where they do, or long streaks from nodes that belong to several groups.
+  finite_size: With three groups per node each group is so loose that its boundary is hard to see.
+  references:
+    - {cite: 'Yang, J. & Leskovec, J. (2012). Community-Affiliation Graph Model for Overlapping Network Community Detection. 2012 IEEE 12th International Conference on Data Mining.', doi: 10.1109/ICDM.2012.139}
+
+bter:
+  description: >-
+    Nodes of similar degree are first collected into many small, dense, purely random groups; links left over are then spread across the whole network in proportion to what each node still needs.
+    This reproduces two things at once that simple models struggle to combine, a broad degree distribution and many triangles.
+  equations:
+    - '\rho_b = \rho \left[ 1 - \eta \left( \frac{\ln(d_b + 1)}{\ln(d_{\max} + 1)} \right)^{2} \right]'
+    - 'e_u = d_u - \rho_b\, (n_b - 1)'
+  where:
+    - '\(\rho_b\): link probability inside group \(b\)'
+    - '\(d_b\): smallest degree in group \(b\); the group has \(n_b = d_b + 1\) nodes'
+    - '\(d_u\): desired degree of node \(u\); \(d_{\max}\): the largest'
+    - '\(e_u\): degree left for the second phase'
+    - '\(\rho, \eta\): density of the groups of low-degree nodes, and how fast density falls with degree'
+  simulation: >-
+    Six networks with \(\rho\) from 0.4 to 0.95 and \(\eta\) from 0.05 to 1. Degrees are power-law (exponents 2.4 to 3.3) in four and lognormal in two.
+    The second phase draws pairs in proportion to the leftover degrees and merges repeats; its number of draws is raised so that the total is 4000. The special treatment of degree-one nodes in the paper's code is left out, as there are few here.
+    Nodes are sorted by degree.
+  look_for: A chain of small squares along the diagonal of the matrix that grow towards one end, plus a haze in the corner where the hubs are.
+  finite_size: The few largest groups hold most of the hubs, so there is little averaging there. Some small dense groups are cut off from the rest.
+  references:
+    - {cite: 'Seshadhri, C., Kolda, T. G. & Pinar, A. (2012). Community structure and scale-free collections of Erdős–Rényi graphs. Physical Review E 85, 056109.', doi: 10.1103/PhysRevE.85.056109}
+
+caveman:
+  description: >-
+    Everyone in a cave knows everyone else, and each cave is joined to the next by a single link.
+    This is about as clustered as a connected network can be, and getting from one side to the other takes very long.
+    Redirecting a few links at random keeps the caves but makes the world small.
+  equations:
+    - '\sum_i s_i = 1000, \qquad \sum_i \tfrac{1}{2} s_i (s_i - 1) = 4000'
+  where:
+    - '\(s_i\): size of cave \(i\)'
+  simulation: >-
+    Cave sizes are chosen so that full caves have exactly 1000 nodes and 4000 links. Three mixtures do: 40, 40 and 32 caves of 8, 9 and 10; 40 of 5 and 80 of 10; 160 of 5 and 8 of 25.
+    Caves stand in a ring in random order, and one link of each is moved to the neighbouring cave. In five of the six networks each link then has a chance of 0.02 to 0.5 of having one end moved to a random node.
+  look_for: Solid black squares along the diagonal of the matrix. Drawn, the first is a necklace and the others are clumps joined by threads.
+  finite_size: Already at 2 per cent rewiring there are 80 shortcuts for 120 caves, so no network sits at the start of the small-world transition.
+  references:
+    - {cite: 'Watts, D. J. (1999). Networks, Dynamics, and the Small-World Phenomenon. American Journal of Sociology 105, 493–527.', doi: 10.1086/210318}
+
+bipartite_config:
+  description: >-
+    There are two kinds of node and links only join different kinds, as with actors and films or people and events.
+    Each side has its own degree distribution, and the wiring is otherwise random.
+    There are no triangles at all, because every closed loop has even length.
+  equations:
+    - '\sum_{u \in \text{first}} k_u = \sum_{v \in \text{second}} k_v = 4000'
+    - 'P(u \sim v) \approx \frac{k_u k_v}{4000}'
+  where:
+    - '\(k_u\): degree of node \(u\)'
+  simulation: >-
+    The first side has 60 to 500 nodes. Degrees are equal, Poisson-like (one plus a random share), lognormal or power-law, in seven combinations.
+    Link ends are matched at random, repeated links are removed by swapping ends, and the result is randomised by degree-preserving swaps.
+    The paper goes on to link nodes of one side that share a partner; here the two-sided network itself is kept.
+  look_for: Two empty squares on the diagonal of the matrix with all the links in the two rectangles beside them, and often two separate humps in the degree distribution.
+  finite_size: When one side is small its nodes must have high degree, 67 on average for 60 nodes.
+  references:
+    - {cite: 'Guillaume, J.-L. & Latapy, M. (2006). Bipartite graphs as models of complex networks. Physica A 371, 795–813.', doi: 10.1016/j.physa.2006.04.047}
+
+nested_bipartite:
+  description: >-
+    In many networks of plants and pollinators, a specialist's partners are a subset of those of more general species.
+    The extreme case is a perfect staircase, in which every node's neighbours include all the neighbours of the next.
+    The networks run from that staircase to purely random links, and two of them have several staircases side by side.
+  equations:
+    - 'u \sim v \iff x_u^{g} + y_v^{g} \le 1'
+    - 'x_u = \frac{\ln(\text{rank of } u)}{\ln n_1}, \qquad y_v = \frac{\ln(\text{rank of } v)}{\ln n_2}'
+  where:
+    - '\(x_u, y_v\): specialisation of a node on the first or second side, 0 for the most general and 1 for the most special'
+    - '\(n_1 = 300, n_2 = 700\): sizes of the two sides'
+    - '\(g\): shape of the boundary, solved for 4000 links'
+  simulation: >-
+    The papers describe the pattern rather than a generator, so this construction is ours. A perfectly nested network is built with a boundary at which every node keeps at least one partner.
+    Each link is then replaced by a random pair from opposite sides with probability 0, 0.1, 0.3, 0.6 or 1.
+    The last two networks have 3 and 8 nested modules, with a random share of 0.1 and 0.15.
+  look_for: A smooth curved staircase in the matrix, solid on one side and empty on the other, that dissolves into speckle. The drawing of the perfect case looks like two fans.
+  finite_size: At this density only a few per cent of possible pairs are linked, so the boundary hugs the two edges of the matrix, and most specialists have just one or two partners.
+  references:
+    - {cite: 'Bascompte, J., Jordano, P., Melián, C. J. & Olesen, J. M. (2003). The nested assembly of plant–animal mutualistic networks. Proceedings of the National Academy of Sciences 100, 9383–9387.', doi: 10.1073/pnas.1633576100}
+    - {cite: 'Lewinsohn, T. M., Inácio Prado, P., Jordano, P., Bascompte, J. & Olesen, J. M. (2006). Structure in plant–animal interaction assemblages. Oikos 113, 174–184.', doi: 10.1111/j.0030-1299.2006.14583.x}
+
+geometric_blocks:
+  description: >-
+    Nodes have both a position and a group, and the two are unrelated.
+    Two nodes are linked if they are close, but members of the same group reach further than strangers do.
+    Communities here come with many triangles, unlike those of ordinary block models, because closeness is shared.
+  equations:
+    - 'u \sim v \iff d(x_u, x_v) \le \begin{cases} r_s & g_u = g_v \\ r_d & g_u \ne g_v \end{cases}'
+  where:
+    - '\(x_u\): position of node \(u\), uniform on a circle or a sphere'
+    - '\(g_u\): its group; \(d\): distance along the circle or sphere'
+    - '\(r_s > r_d\): linking range for the same and for different groups'
+  simulation: >-
+    Two networks on a circle with 5 and 10 groups, and four on a sphere with 2 to 12 groups. The ratio \(r_d / r_s\) is between 0.1 and 0.55 and \(r_s\) is set to give 4000 links.
+    Nodes are stored by group, then by angle or height. Circle networks are drawn with one ring per group.
+  look_for: A thick band along the diagonal of the matrix and thinner bands parallel to it, one for each pair of groups.
+  finite_size: On a circle, short ranges leave gaps, so only networks with many groups hold together at this density.
+  references:
+    - {cite: 'Galhotra, S., Mazumdar, A., Pal, S. & Saha, B. (2018). The Geometric Block Model. Proceedings of the AAAI Conference on Artificial Intelligence 32.', doi: 10.1609/aaai.v32i1.11905}
+
+directed_blocks:
+  description: >-
+    Groups are defined by who sends to whom.
+    They can form a chain, a cycle or a ranking, broadcast to everyone, or only listen.
+    If the arrows are ignored, several of these patterns look like ordinary communities or like nothing much.
+  equations:
+    - 'P(u \to v) = \omega_{g_u g_v}, \qquad \omega_{rs} \ne \omega_{sr}'
+    - 'P(v \to u \mid u \to v) = \rho \quad \text{inside groups, in one network}'
+  where:
+    - '\(\omega_{rs}\): probability of an arc from a node of group \(r\) to a node of group \(s\)'
+    - '\(\rho = 0.7\): chance that an arc is returned'
+  simulation: >-
+    Nine patterns, one network each, with exactly 4000 arcs. They are four separate groups, a chain of six, a cycle of five, a small block that sends to all, a small block that receives from all, five ranks that send upwards, two groups with a one-way bridge, five groups with mutual links inside and one-way links between, and six groups with random rates.
+    The original model also gives every node its own tendency to send and to receive; those are left out here.
+  look_for: A matrix that is not symmetric about its diagonal. Squares sit just above it for a chain, and fill the whole upper triangle for ranks.
+  finite_size: In sparse networks arcs are almost never returned by chance, so any sizeable share of mutual arcs is a sign of structure.
+  references:
+    - {cite: 'Wang, Y. J. & Wong, G. Y. (1987). Stochastic Blockmodels for Directed Graphs. Journal of the American Statistical Association 82, 8–19.', doi: 10.1080/01621459.1987.10478385}

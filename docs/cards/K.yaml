@@ -1,0 +1,372 @@
+food_web_cascade:
+  description: >-
+    Who eats whom, from the barest assumption: species stand in a fixed order, and each can only eat species below it.
+    In the original version every permitted meal is equally likely.
+    In later versions species differ in appetite, so that specialists and a few extreme generalists share the web.
+    Nothing can eat its way round a loop.
+  equations:
+    - 'P(u \to v) = x_v \quad \text{if } n_u < n_v, \qquad 0 \text{ otherwise}'
+    - 'x_v \sim \mathrm{Beta}(a, b), \qquad \langle x \rangle = \frac{2 \cdot 4000}{N(N-1)}'
+    - 'P(\text{no prey} \mid n) \approx \left(1 + \frac{8n}{a}\right)^{-a}'
+  where:
+    - '\(u \to v\): species \(u\) is eaten by species \(v\)'
+    - '\(n_u\): position of species \(u\) in the order, uniform between 0 and 1'
+    - '\(x_v\): appetite, the share of the species below that \(v\) eats'
+    - '\(a\): shape of the distribution of appetites; infinite means all equal, small means very unequal; \(b\) follows from the mean'
+  simulation: >-
+    The first network is the cascade model, with equal appetites. The third (\(a = 1\)) has the distribution used in the generalised cascade model.
+    The others, \(a = 4\), 0.4 and 0.15, are our extension. Links are drawn independently and conditioned on 4000 arcs.
+    A species eats 0.8% of those below it on average, which is far sparser than most recorded food webs, but those have tens or hundreds of species, not 1000.
+  look_for: A matrix that is empty below the diagonal and evenly speckled above it. With unequal appetites the speckle gathers into vertical stripes.
+  finite_size: Species with neither prey nor predators are kept. There are none with equal appetites and about 60 in the most unequal web.
+  references:
+    - {cite: 'Cohen, J. E. & Newman, C. M. (1985). A stochastic theory of community food webs I. Models and aggregated data. Proceedings of the Royal Society of London B 224, 421–448.', doi: 10.1098/rspb.1985.0042}
+    - {cite: 'Stouffer, D. B., Camacho, J., Guimerà, R., Ng, C. A. & Amaral, L. A. N. (2005). Quantitative patterns in the structure of model and empirical food webs. Ecology 86, 1301–1311.', doi: 10.1890/04-0957}
+
+food_web_niche:
+  description: >-
+    Species are placed along a line, which can be thought of as body size.
+    Each eats everything that falls inside a feeding range centred somewhere below itself, so its prey are neighbours on the line.
+    The variants loosen this: part of the diet is picked at random, or the edges of the range are soft, or related predators copy each other's prey.
+  equations:
+    - 'u \to v \iff c_v - \tfrac{r_v}{2} \le n_u < c_v + \tfrac{r_v}{2}'
+    - 'r_v = x_v\, n_v, \quad x_v \sim \mathrm{Beta}(1, \beta), \quad c_v \sim U\!\left[\tfrac{r_v}{2}, \min(n_v, 1 - \tfrac{r_v}{2})\right]'
+    - 'P(u \to v) = \exp\!\left[-\left(\frac{n_u - c_v}{r_v / 2}\right)^2\right] \quad \text{(soft range)}'
+  where:
+    - '\(u \to v\): species \(u\) is eaten by species \(v\)'
+    - '\(n_u\): niche value of species \(u\), uniform between 0 and 1'
+    - '\(r_v, c_v\): width and centre of the feeding range of \(v\)'
+    - '\(\beta\): sets the number of links; solved for'
+  simulation: >-
+    Two networks of the niche model, two of the generalised niche model (80% and 40% of the range is kept whole, and the rest of the diet is taken at random from lower species),
+    two of the nested hierarchy model and one of the probabilistic niche model.
+    Species that eat themselves lose that link (at most 6 per web). Species without prey or predators are redrawn, as in the original;
+    species with identical prey and predators are not replaced, although the original does so.
+    In the nested hierarchy model prey are only taken from lower species.
+  look_for: Short unbroken vertical dashes above the diagonal of the matrix. In the looser versions the dashes dissolve into dots, or pile up near the top.
+  finite_size: With only four prey each on average, most feeding ranges cover less than 1% of the line, so loops, which need prey above the predator, are rare.
+  references:
+    - {cite: 'Williams, R. J. & Martinez, N. D. (2000). Simple rules yield complex food webs. Nature 404, 180–183.', doi: 10.1038/35004572}
+    - {cite: 'Cattin, M.-F., Bersier, L.-F., Banašek-Richter, C., Baltensperger, R. & Gabriel, J.-P. (2004). Phylogenetic constraints and adaptation explain food-web structure. Nature 427, 835–839.', doi: 10.1038/nature02327}
+    - {cite: 'Stouffer, D. B., Camacho, J. & Amaral, L. A. N. (2006). A robust measure of food web intervality. Proceedings of the National Academy of Sciences 103, 19015–19020.', doi: 10.1073/pnas.0603844103}
+    - {cite: 'Williams, R. J., Anandanadesan, A. & Purves, D. (2010). The Probabilistic Niche Model Reveals the Niche Structure and Role of Body Size in a Complex Food Web. PLoS ONE 5, e12092.', doi: 10.1371/journal.pone.0012092}
+
+cortex_distance_rule:
+  description: >-
+    Tracing studies find that the lengths of axons between areas of the cortex fall off exponentially, and this model assumes nothing else.
+    Axon lengths are drawn from an exponential distribution, and each axon is given to a random pair of places that far apart.
+    Short links are common and strong, long ones rare and weak.
+  equations:
+    - 'p(d) = \lambda e^{-\lambda d}'
+    - '\langle w_{uv} \rangle \propto \frac{p(d_{uv})}{q(d_{uv})}'
+  where:
+    - '\(d\): length of an axon through the white matter, in millimetres'
+    - '\(\lambda\): decay rate, 0 to 0.4 per millimetre; the value measured in the macaque is 0.19'
+    - '\(q(d)\): number of pairs of patches that are a distance \(d\) apart'
+    - '\(w_{uv}\): weight, the number of axons from patch \(u\) to patch \(v\)'
+  simulation: >-
+    A cortex of 1000 patches is spread evenly over two folded, mirror-image hemispheres of invented shape, each about 27 by 70 by 47 mm.
+    Distances are straight lines within a hemisphere, and pass through a narrow bridge at the midline between them.
+    Axons are placed one at a time, matching distance to within 1 mm. The first 4000 pairs to be joined are the connections.
+    In the paper drawing stops there; here 200,000 axons are drawn in all and the later ones only thicken existing connections, because otherwise nearly every weight would be 1.
+    With \(\lambda = 0\) all lengths up to the largest are equally likely.
+    The paper models a few dozen areas with about two thirds of all possible connections present. Here 0.4% are.
+  look_for: Two dark bands along the diagonal, one per hemisphere, with a sparse haze between them that fades as the penalty on length rises. Thick links are short.
+  finite_size: Patches are about 3 mm apart, so a steeper decay than about 0.4 per mm cannot be resolved.
+  references:
+    - {cite: 'Ercsey-Ravasz, M., Markov, N. T., Lamy, C., Van Essen, D. C., Knoblauch, K., Toroczkai, Z. & Kennedy, H. (2013). A Predictive Network Model of Cerebral Cortical Connectivity Based on a Distance Rule. Neuron 80, 184–197.', doi: 10.1016/j.neuron.2013.07.036}
+    - {cite: 'Horvát, S. et al. (2016). Spatial Embedding and Wiring Cost Constrain the Functional Layout of the Cortical Network of Rodents and Primates. PLoS Biology 14, e1002512.', doi: 10.1371/journal.pbio.1002512}
+
+connectome_generative:
+  description: >-
+    A brain network is grown one link at a time. Long links are penalised, because wiring is expensive,
+    but pairs of regions that already have something in common are favoured.
+    What they have in common can be shared neighbours, high clustering or many links.
+    Rules based on shared neighbours give clustered networks with modules, and are among those that match measured human brain networks best.
+  equations:
+    - 'P(u \sim v) \propto E_{uv}^{\,\eta}\; (K_{uv} + \epsilon)^{\gamma}'
+    - 'K_{uv} = \frac{2\,|\Gamma_u \cap \Gamma_v|}{k_u + k_v - 2 A_{uv}} \quad \text{(matching)}'
+  where:
+    - '\(E_{uv}\): straight-line distance between regions \(u\) and \(v\)'
+    - '\(\eta < 0\): cost of distance, \(-0.8\) to \(-4\)'
+    - '\(K_{uv}\): what the pair has in common; recomputed after every link'
+    - '\(\gamma > 0\): how much that matters, 0.1 to 0.8'
+    - '\(\Gamma_u, k_u\): neighbours of \(u\) and their number; \(A_{uv}\) is 1 if the two are linked'
+    - '\(\epsilon = 10^{-5}\): lets pairs with nothing in common be linked at all'
+  simulation: >-
+    Eight networks: one with the number of common neighbours, three with the matching index, two with clustering (average and product of the pair) and two with degree (average and product).
+    Regions lie on two folded hemispheres of invented shape. Growth starts from no links, whereas the paper starts from links common to all its subjects.
+    The exponents are ours, not fitted to data: at this low density stronger topological terms leave many regions with no links.
+  look_for: A dark band along each half of the diagonal of the matrix, with fainter bands between the halves joining mirror-image regions, and in some cases a grainy, blocky texture.
+  finite_size: Between 0 and 8% of regions are outside the main piece, because a region without links has little to attract the first one.
+  references:
+    - {cite: 'Betzel, R. F. et al. (2016). Generative models of the human connectome. NeuroImage 124, 1054–1064.', doi: 10.1016/j.neuroimage.2015.09.041}
+    - {cite: 'Vértes, P. E., Alexander-Bloch, A. F., Gogtay, N., Giedd, J. N., Rapoport, J. L. & Bullmore, E. T. (2012). Simple models of human brain functional networks. Proceedings of the National Academy of Sciences 109, 5868–5873.', doi: 10.1073/pnas.1111738109}
+
+hierarchical_cortex:
+  description: >-
+    Cortical columns form areas, and areas form larger clusters.
+    This model builds that nesting directly: a random network over everything, then denser random networks inside each module, inside each submodule, and so on.
+    In simulations of spreading activity such nesting helped activity to persist without taking over the whole network.
+  equations:
+    - 'E_l = \frac{4000\, f^{\,l}}{\sum_{j=0}^{h} f^{\,j}}, \qquad l = 0, \dots, h'
+  where:
+    - '\(E_l\): number of arcs scattered at random inside the modules of level \(l\); level 0 is the whole network'
+    - '\(h\): number of levels, 1 to 6'
+    - '\(m\): number of submodules in each module, 2 to 20'
+    - '\(f\): ratio of arcs from one level to the next; 1 in four networks, 3/2 and 2/3 in the others'
+  simulation: >-
+    The pairs \((h, m)\) are (1, 20), (2, 10), (3, 5), (6, 2) and twice (4, 3). Modules are as equal as 1000 columns allow.
+    Arcs are placed from the largest scale down and never repeated.
+    The paper uses about 50 connections per column, or a density of 1.2% and more; here there are four per column.
+  look_for: Dark squares on the diagonal of the matrix, with smaller and darker squares inside them.
+  finite_size: The smallest modules have 8 to 50 columns. At this density more levels would leave the deepest modules nearly complete.
+  references:
+    - {cite: 'Kaiser, M. & Hilgetag, C. C. (2010). Optimal hierarchical modular topologies for producing limited sustained activation of neural networks. Frontiers in Neuroinformatics 4, 8.', doi: 10.3389/fninf.2010.00008}
+
+excitatory_inhibitory:
+  description: >-
+    Most neurons in the cortex either excite all the cells they contact or inhibit all of them, a regularity known as Dale's law.
+    Here four neurons in five are excitatory, and the inhibitory ones are fewer but stronger, so that on average the two kinds of input cancel.
+    Theory links this balance to the irregular firing seen in the cortex.
+  equations:
+    - '\mathrm{sign}(w_{uv}) = s_u \quad \text{for every target } v'
+    - '\sum_{u \in E} \langle w_{uv} \rangle + \sum_{u \in I} \langle w_{uv} \rangle = 0'
+    - 'P(u \to v) \propto \frac{c_{uv}}{\sigma_u^2} \exp\!\left(-\frac{d_{uv}^2}{2 \sigma_u^2}\right) \quad \text{(two of the networks)}'
+  where:
+    - '\(w_{uv}\): weight of the synapse from neuron \(u\) to neuron \(v\), averaged in the second line over the model, with 0 where there is no synapse'
+    - '\(s_u\): sign of neuron \(u\), +1 for the 800 excitatory (E) and \(-1\) for the 200 inhibitory (I) neurons'
+    - '\(c_{uv}\): 1 between two excitatory neurons and 2.5 for all other pairs'
+    - '\(d_{uv}\): distance on a square sheet of side 1 whose opposite edges are joined'
+    - '\(\sigma_u\): reach of the sending neuron, 0.06, 0.12 or 0.15'
+  simulation: >-
+    Five designs. (1) Every pair is equally likely to be connected, and strengths vary little.
+    In the others the logarithm of the strength has a standard deviation of 0.94, close to a fit to pairs of cells in rat visual cortex, and pairs with an inhibitory member are 2.5 times as likely to be connected.
+    (2) No further structure. (3) Excitation reaches twice as far as inhibition, which is the more realistic order for cortex.
+    (4) Inhibition reaches 2.5 times as far as excitation, the "Mexican hat" of many theories.
+    (5) Ten assemblies of 80 excitatory neurons, with connections 30 times as likely inside as between and 1.9 times as strong; inhibition ignores the assemblies.
+    The published model of assemblies uses a ratio of 2.5, which would leave hardly a trace in a network this sparse.
+    Balance holds on average for each kind of target cell, not for each cell.
+    Cortex is far denser: about 12% of nearby pairs of pyramidal cells were connected in the recordings cited, against 0.4% of pairs here, and a real neuron has thousands of synapses instead of four.
+    The recordings also show more two-way connections than chance, which are not modelled.
+  look_for: Each node sends out links of a single colour, and the minority colour is thicker. In four of the five matrices the last fifth of the rows and columns looks different from the rest.
+  finite_size: With about four inputs each, many neurons get only excitation or only inhibition, so single cells are not balanced as in models with thousands of inputs.
+  references:
+    - {cite: 'Rajan, K. & Abbott, L. F. (2006). Eigenvalue Spectra of Random Matrices for Neural Networks. Physical Review Letters 97, 188104.', doi: 10.1103/PhysRevLett.97.188104}
+    - {cite: 'Song, S., Sjöström, P. J., Reigl, M., Nelson, S. & Chklovskii, D. B. (2005). Highly Nonrandom Features of Synaptic Connectivity in Local Cortical Circuits. PLoS Biology 3, e68.', doi: 10.1371/journal.pbio.0030068}
+    - {cite: 'Litwin-Kumar, A. & Doiron, B. (2012). Slow dynamics and high variability in balanced cortical networks with clustered connections. Nature Neuroscience 15, 1498–1505.', doi: 10.1038/nn.3220}
+    - {cite: 'Rosenbaum, R. & Doiron, B. (2014). Balanced Networks of Spiking Neurons with Spatially Dependent Recurrent Connections. Physical Review X 4, 021039.', doi: 10.1103/PhysRevX.4.021039}
+
+gene_regulation:
+  description: >-
+    New genes mostly arise as copies of old ones. A copy starts with the same regulators and the same targets, and then loses some of them and gains a few new ones.
+    The result has a small set of regulators, some with hundreds of targets, while each gene answers to only a few.
+    Copies of one gene keep being switched the same way by the same regulators.
+  equations:
+    - 'P(r \to g'' \mid r \to g) = c_i, \qquad P(g'' \to t \mid g \to t) = c_o'
+  where:
+    - '\(g''\): the new copy of gene \(g\)'
+    - '\(r \to g\): regulator \(r\) acts on gene \(g\); \(t\) is a target of \(g\)'
+    - '\(c_i\): probability of keeping an input, 0.5 to 0.9'
+    - '\(c_o\): probability of keeping an output, 0.1 to 0.5'
+  simulation: >-
+    The network starts with 50 genes, of which 2 to 6 are regulators, and grows by copying random genes until there are 1000. A copy that loses all its links is discarded.
+    New links to the copy from any regulator, and from the copy to any gene if it is a regulator, appear with a small probability that is solved for to give 4000 arcs.
+    Weights are our addition: 60% of new links activate (positive) and 40% repress (negative), with lognormal strength; copies keep the sign and drift in strength.
+    Genes that regulate themselves are left out.
+  look_for: Dark horizontal lines in an otherwise empty matrix, and a drawing made of fans, many of them mostly one colour.
+  finite_size: Between 3% and 25% of genes are regulators. Chance events early in the growth decide which regulators become large, so two runs with the same settings can look different.
+  references:
+    - {cite: 'Teichmann, S. A. & Babu, M. M. (2004). Gene regulatory network growth by duplication. Nature Genetics 36, 492–496.', doi: 10.1038/ng1340}
+    - {cite: 'Foster, D. V., Kauffman, S. A. & Socolar, J. E. S. (2006). Network growth models and genetic regulatory networks. Physical Review E 73, 031912.', doi: 10.1103/PhysRevE.73.031912}
+
+protein_contact:
+  description: >-
+    A protein is a chain folded into a compact shape, and residues far apart along the chain can end up touching.
+    Linking all residues that are close in space gives a network with a long backbone, dense local clustering and a few long-range contacts that shorten all paths.
+    Helices, sheets and separate domains each leave their own pattern.
+  equations:
+    - 'u \sim v \iff |\mathbf{x}_u - \mathbf{x}_v| < r_c'
+    - '|\mathbf{x}_{u+1} - \mathbf{x}_u| \approx 3.8 \text{ Å}'
+  where:
+    - '\(\mathbf{x}_u\): position of residue \(u\)'
+    - '\(r_c\): cutoff, chosen so that there are 4000 contacts including the 999 along the backbone: 5.9 to 7.0 Å in folded chains, 10 Å in the unfolded one'
+  simulation: >-
+    Chains are invented, not real proteins. A string of 1000 beads is relaxed on the computer under fixed bond lengths, excluded volume and confinement to a ball of realistic size.
+    Seven designs: a tangled globule, a globule that crumpled from small scales to large, all helices, all sheets (hairpins), a mixture, five domains of 200 residues, and an unfolded chain.
+    There is no sequence and no energy function, and bond lengths in the sheets are off by about 0.2 Å on average.
+    Networks of real proteins usually use a larger cutoff, about 8 Å, and so have more links.
+  look_for: A thick line along the diagonal of the matrix with small patches scattered away from it. In the drawing, a compact ball, a string of balls, or a loose thread.
+  finite_size: A chain of 1000 is a large protein, yet its globule is only about ten beads across, so many residues are near the surface, where they have fewer contacts.
+  references:
+    - {cite: 'Vendruscolo, M., Dokholyan, N. V., Paci, E. & Karplus, M. (2002). Small-world view of the amino acids that play a key role in protein folding. Physical Review E 65, 061910.', doi: 10.1103/PhysRevE.65.061910}
+    - {cite: 'Grosberg, A. Y., Nechaev, S. K. & Shakhnovich, E. I. (1988). The role of topological constraints in the kinetics of collapse of macromolecules. Journal de Physique 49, 2095–2100.', doi: 10.1051/jphys:0198800490120209500}
+
+metabolic:
+  description: >-
+    An invented chemistry in which molecules are chains of units. Two chains can join, or a piece can pass from one chain to another, and no unit is ever lost.
+    Short chains take part in many reactions.
+    In two of the networks reactions are driven by carrier molecules, as ATP drives reactions in cells, and these become the largest hubs.
+  equations:
+    - 'a_i + a_j \rightleftharpoons a_{i+j}'
+    - 'xg + y \to x + yg'
+  where:
+    - '\(a_i\): a chain of \(i\) identical units'
+    - '\(x, y, g\): chains of two kinds of unit; \(xg\) is \(x\) followed by \(g\), so the piece \(g\) moves from \(x\) to \(y\)'
+  simulation: >-
+    Five networks. Three have nodes for molecules and nodes for reactions: joining reactions that run both ways (334 molecules, 666 reactions, so every arc is matched by one in reverse);
+    transfers that are all driven by one of three carrier pairs (333 and 667); and transfers of which half are driven (200 and 800).
+    Two have molecules only, with an arc from each molecule used to each one made: 1000 different two-letter chains with transfers, and chains of length 1 to 1000 with joining.
+    Reactions are picked at random from all possible ones. The joining chemistry is that of the paper, which includes every possible reaction;
+    the transfers and carriers are our addition.
+  look_for: In three of the five, a matrix with two empty blocks on the diagonal, and in some of these a few solid lines. In one, straight rays spreading from a corner.
+  finite_size: Up to 6% of molecules take part in no reaction.
+  references:
+    - {cite: 'Riehl, W. J., Krapivsky, P. L., Redner, S. & Segrè, D. (2010). Signatures of Arithmetic Simplicity in Metabolic Network Architecture. PLoS Computational Biology 6, e1000725.', doi: 10.1371/journal.pcbi.1000725}
+
+semantic:
+  description: >-
+    A vocabulary grows by variation: each new word refines the meaning of a word already known, and is linked to some of that word's associates.
+    Words with many links are more often varied, so hubs grow, and because all links of a new word fall in one neighbourhood there are many triangles.
+    If common words are favoured, a few of them collect a large share of the links.
+  equations:
+    - 'P(\text{vary } i) = \frac{k_i}{\sum_l k_l}'
+    - 'P(\text{link to } j \mid i) = \frac{u_j}{\sum_{l \in H_i} u_l}, \qquad u_j \propto \mathrm{rank}_j^{-s}'
+  where:
+    - '\(k_i\): number of links of word \(i\)'
+    - '\(H_i\): word \(i\) and its neighbours'
+    - '\(u_j\): how often word \(j\) is used, following Zipf''s law; ranks are given at random'
+    - '\(s\): Zipf exponent, 0 (all words equal) to 2.5'
+  simulation: >-
+    Growth starts from four linked words, and every new word makes four links, giving 3990 links. The undirected version of the model is used.
+    The paper matches the number of links per word to data and uses frequencies of real words; here the frequencies are invented.
+  look_for: A loose drawing with several lobes, each around a hub. When use is unequal, a few complete dark crosses in the matrix.
+  finite_size: The degree exponent of 3 is for equal use and large networks. With unequal use the shape depends on when the commonest words happen to arrive.
+  references:
+    - {cite: 'Steyvers, M. & Tenenbaum, J. B. (2005). The Large-Scale Structure of Semantic Networks: Statistical Analyses and a Model of Semantic Growth. Cognitive Science 29, 41–78.', doi: 10.1207/s15516709cog2901_3}
+
+internet_as:
+  description: >-
+    The internet joins tens of thousands of separately run networks. New ones connect to large ones, and existing ones keep adding links among themselves.
+    Both favour the well connected, in one model more than in proportion to their size, so the rich pull ahead.
+    The outcome is a tightly linked core that nearly everyone else hangs from.
+  equations:
+    - '\Pi(i) = \frac{k_i - \beta}{\sum_j (k_j - \beta)} \quad \text{(GLP)}'
+    - '\Pi(i) = \frac{k_i^{\,1 + \delta \log_{10} k_i}}{\sum_j k_j^{\,1 + \delta \log_{10} k_j}} \quad \text{(PFP)}'
+    - '\gamma = 1 + \frac{2m - \beta(1-p)}{(1+p)\,m} \quad \text{(GLP)}'
+  where:
+    - '\(\Pi(i)\): probability that network \(i\) gets the next link; \(k_i\) is its number of links'
+    - '\(\beta < 1\): extra preference for large networks, 0.3 to 0.9'
+    - '\(\delta\): strength of the positive feedback, 0, 0.048 (the value in the paper) or 0.1'
+    - '\(m\): links added per step; \(p\): share of steps that only add links between existing networks'
+    - '\(\gamma\): degree exponent for a large network'
+  simulation: >-
+    Three networks of the generalized linear preference model, with \(m\) = 3, 2 and 1 and \(p = 1 - m/4\), which gives four links per network.
+    Three of the positive-feedback preference model: a newcomer joins one host (40%) or two, and one host then links to further networks, with four new links per step.
+    In the paper there are two or three links per step (2.7 on average), so we add one or two. The start is a line of ten nodes for the first model and ten nodes with 40 random links for the second.
+  look_for: A dark corner in the matrix where the oldest and largest nodes meet, and a drawing with a small dense centre and a halo of nodes tied only to it.
+  finite_size: The largest node reaches up to half of all others, so the tail is cut off by the size of the network and exponents near 2 cannot be measured.
+  references:
+    - {cite: 'Zhou, S. & Mondragón, R. J. (2004). Accurately modeling the internet topology. Physical Review E 70, 066108.', doi: 10.1103/PhysRevE.70.066108}
+    - {cite: 'Bu, T. & Towsley, D. (2002). On distinguishing between Internet power law topology generators. Proceedings of IEEE INFOCOM 2002, 638–647.', doi: 10.1109/INFCOM.2002.1019309}
+
+airline:
+  description: >-
+    Airports open and routes are added, mostly at airports that already have many routes and, in some networks, mostly over short distances.
+    Politics matters too: only a few gateway airports in each country may have routes abroad.
+    A gateway can therefore carry a great deal of traffic without having many routes.
+    The weights are passengers, who fly between all pairs of cities.
+  equations:
+    - 'P(u \sim v) \propto k_u\, k_v\, (1 + d_{uv}/d_0)^{-a}\, \chi_{uv}'
+    - 'T_{ij} = \frac{p_i\, p_j}{d_{ij} + d_0}, \qquad w_{uv} = \sum_{i<j\ \text{via}\ uv} T_{ij}'
+  where:
+    - '\(k_u\): number of routes at airport \(u\)'
+    - '\(d_{uv}\): great-circle distance; \(d_0 = 500\) km'
+    - '\(a\): distance penalty, 0 to 3'
+    - '\(\chi_{uv}\): 1 if both airports are in one country or both are gateways, otherwise 0'
+    - '\(T_{ij}\): travellers between cities \(i\) and \(j\), whose populations \(p_i\) follow Zipf''s law'
+    - '\(w_{uv}\): weight, all travellers whose best journey uses the route'
+  simulation: >-
+    One step in four opens an airport with one route, the others add a route between existing airports.
+    Countries number 1 to 80, with 1 to 6 gateways each, and are scattered over a globe. Travellers choose the shortest journey, counting each flight as 1000 km longer than it is.
+    The paper combines preferential attachment, distance and the gateway rule, and takes the positions of cities from data.
+    Its exact growth rules could not be checked, so this is a model of the same kind and not a copy. The passengers are our addition.
+  look_for: Dark blocks on the diagonal of the matrix, one per country, and a faint regular grid of dots between them where the gateways meet.
+  finite_size: Small countries run out of possible domestic routes, and so become complete.
+  references:
+    - {cite: 'Guimerà, R. & Amaral, L. A. N. (2004). Modeling the world-wide airport network. The European Physical Journal B 38, 381–385.', doi: 10.1140/epjb/e2004-00131-0}
+
+software:
+  description: >-
+    Two accounts of how programs come to depend on one another.
+    In the first, a new file is modelled on an old one and includes the same things, so basic files end up included almost everywhere.
+    In the second, long functions are split into pieces, any piece that already exists is reused, and helpers with only one user are folded back in; short, general pieces are then called by many others.
+  equations:
+    - 'L(n+1) = L(n) + m\left(p + q\,\frac{L(n)}{n}\right)'
+    - 'mq = 1 \;\Rightarrow\; L(N) \approx m p\, N \ln N, \qquad P(k_{\mathrm{in}}) \propto k_{\mathrm{in}}^{-2}'
+    - 'P(\text{split}) = \frac{1}{1 + e^{\,l_0 - l}}'
+  where:
+    - '\(L(n)\): number of links among \(n\) files'
+    - '\(m\): files taken as models by a new one; 1, 2 or 6'
+    - '\(p\): probability of including a model itself, solved for; \(q = 1/m\): probability of including each thing it includes'
+    - '\(l\): length of a function, a string of 0s and 1s; \(l_0 = 4\): length below which splitting becomes unlikely'
+  simulation: >-
+    Three networks grow by copying, two by splitting. In the splitting model a step tries to split a random function (probability 0.7, or 0.5) or folds back a function with one caller and two callees.
+    It starts from 20 or 150 random programs. It is stopped when 1000 functions make 4000 calls, on the way down from a larger number of functions, and the length of the original programs is chosen so that this happens;
+    the paper runs until nothing changes.
+    If a copied file is included twice, the repeat is dropped.
+  look_for: A matrix with one triangle empty and one or two edges very dark. A few nodes receive arrows from hundreds of others, while no node sends out nearly as many.
+  finite_size: The most used file or function is used by between a sixth and nearly all of the others, so the power law has little room.
+  references:
+    - {cite: 'Valverde, S. & Solé, R. V. (2005). Logarithmic growth dynamics in software networks. Europhysics Letters 72, 858–864.', doi: 10.1209/epl/i2005-10314-9}
+    - {cite: 'Krapivsky, P. L. & Redner, S. (2005). Network growth by copying. Physical Review E 71, 036118.', doi: 10.1103/PhysRevE.71.036118}
+    - {cite: 'Myers, C. R. (2003). Software systems as complex networks: Structure, function, and evolvability of software collaboration graphs. Physical Review E 68, 046116.', doi: 10.1103/PhysRevE.68.046116}
+
+logic_circuit:
+  description: >-
+    When engineers cut a chip into blocks, the number of wires leaving a block grows as a power of the number of gates in it.
+    The exponent measures how tangled the design is: low for regular, local circuits and high for ones that need long wires everywhere.
+    The circuits here obey this rule at every scale and contain no loops, so signals pass through once.
+  equations:
+    - 'T = t\, B^{\,p}'
+    - 'P(u \to v) \propto B_{uv}^{\,p-2}'
+  where:
+    - '\(T\): number of wires leaving a block of \(B\) gates; \(t\) is the number for a single gate'
+    - '\(p\): Rent exponent, 0.36 to 0.89'
+    - '\(B_{uv}\): size of the smallest block that contains both \(u\) and \(v\)'
+  simulation: >-
+    The circuit is laid out on a line and cut in half ten times over. The gates are given a random order, and every gate takes its inputs from gates earlier in that order.
+    There are 100 input pins and 900 gates with 2 to 6 inputs, 4.4 on average, as in circuits built from small lookup tables.
+    The rule for pairs follows from Rent's rule if every wire is counted separately: the halves of a block of size \(B\) must then be joined by a number of wires proportional to \(B^p\).
+  look_for: A dark diagonal with nested squares fading outwards. In the drawing, clumps joined by strands, which merge as the exponent rises.
+  finite_size: The rule holds for blocks of about 32 gates and more. Smaller blocks do not have enough different pairs of gates to hold all the wires it asks for, especially at low exponents.
+  references:
+    - {cite: 'Landman, B. S. & Russo, R. L. (1971). On a Pin Versus Block Relationship For Partitions of Logic Graphs. IEEE Transactions on Computers C-20, 1469–1479.', doi: 10.1109/T-C.1971.223159}
+    - {cite: 'Christie, P. & Stroobandt, D. (2000). The interpretation and application of Rent''s rule. IEEE Transactions on Very Large Scale Integration (VLSI) Systems 8, 639–648.', doi: 10.1109/92.902258}
+
+trade:
+  description: >-
+    Trade between two places grows with the size of both and shrinks with the distance between them, much like gravity.
+    Every region must also sell what it makes and spend what it earns, so a remote region trades more with its neighbours than size and distance alone suggest.
+    What is seen is only part of this: the largest flows, the main customers of each region, or a sample of shipments.
+  equations:
+    - 'X_{uv} = \frac{Y_u\, S_v}{\Pi_u\, P_v}\; d_{uv}^{-a}\, e^{-b\,[\text{different bloc}]}\, \xi_{uv}'
+    - '\sum_v X_{uv} = Y_u, \qquad \sum_u X_{uv} = S_v'
+  where:
+    - '\(X_{uv}\): value of goods sold by region \(u\) to region \(v\)'
+    - '\(Y_u, S_v\): output and spending, lognormal'
+    - '\(\Pi_u, P_v\): factors that make the accounts add up; they measure how hard it is to reach other markets'
+    - '\(d_{uv}\): distance; \(a\) is 0.5, 1 or 2'
+    - '\(b\): barrier between four trade blocs, 0 or 2'
+    - '\(\xi_{uv}\): lognormal noise'
+  simulation: >-
+    A thousand regions, since there are not 1000 countries, are scattered over a square. Accounts are balanced by scaling rows and columns in turn. Sales within a region are left out.
+    One network keeps the 4000 largest flows, with regions of similar size, because very unequal ones would leave most regions out.
+    Two keep the four main customers of each region. Three drop shipments at random in proportion to the flows until 4000 different pairs have traded; their weights are numbers of shipments.
+    Real trade between countries is far denser: a large share of all pairs trade.
+  look_for: Thick links between large regions and thin ones elsewhere. With blocs, four dark squares in the matrix and four strips in the drawing.
+  finite_size: In the sampled networks up to 7% of regions, the smallest, record no trade.
+  references:
+    - {cite: 'Fagiolo, G. (2010). The international-trade network: gravity equations and topological properties. Journal of Economic Interaction and Coordination 5, 1–25.', doi: 10.1007/s11403-010-0061-y}
+    - {cite: 'Anderson, J. E. & van Wincoop, E. (2003). Gravity with Gravitas: A Solution to the Border Puzzle. American Economic Review 93, 170–192.', doi: 10.1257/000282803321455214}
+    - {cite: 'Armenter, R. & Koren, M. (2014). A Balls-and-Bins Model of Trade. American Economic Review 104, 2127–2151.', doi: 10.1257/aer.104.7.2127}

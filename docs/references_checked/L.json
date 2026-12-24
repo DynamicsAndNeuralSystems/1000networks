@@ -1,0 +1,9 @@
+{
+ "10.1038/s41567-018-0076-1|Newman, M. E. J. (2018). Network structure from rich but noisy data. Nature Physics 14, 542–545.": "ok",
+ "10.1126/science.1065103|Maslov, S. & Sneppen, K. (2002). Specificity and Stability in Topology of Protein Networks. Science 296, 910–913.": "ok",
+ "10.1145/1150402.1150479|Leskovec, J. & Faloutsos, C. (2006). Sampling from large graphs. Proceedings of the 12th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 631–636.": "ok",
+ "10.1073/pnas.0808904106|Serrano, M. Á., Boguñá, M. & Vespignani, A. (2009). Extracting the multiscale backbone of complex weighted networks. Proceedings of the National Academy of Sciences 106, 6483–6488.": "ok",
+ "10.1137/080734029|Spielman, D. A. & Srivastava, N. (2011). Graph Sparsification by Effective Resistances. SIAM Journal on Computing 40, 1913–1926.": "ok",
+ "10.1093/comnet/cnu016|Kivelä, M., Arenas, A., Barthelemy, M., Gleeson, J. P., Moreno, Y. & Porter, M. A. (2014). Multilayer networks. Journal of Complex Networks 2, 203–271.": "ok",
+ "10.1073/pnas.1713019115|Peel, L., Delvenne, J.-C. & Lambiotte, R. (2018). Multiscale mixing patterns in networks. Proceedings of the National Academy of Sciences 115, 4057–4062.": "ok"
+}

@@ -1,0 +1,22 @@
+{
+ "10.1016/0378-8733(83)90021-7|Holland, P. W., Laskey, K. B. & Leinhardt, S. (1983). Stochastic blockmodels: First steps. Social Networks 5, 109–137.": "ok",
+ "10.1103/PhysRevE.84.066106|Decelle, A., Krzakala, F., Moore, C. & Zdeborová, L. (2011). Asymptotic analysis of the stochastic block model for modular networks and its algorithmic applications. Physical Review E 84, 066106.": "ok",
+ "10.1103/PhysRevE.95.012317|Peixoto, T. P. (2017). Nonparametric Bayesian inference of the microcanonical stochastic block model. Physical Review E 95, 012317.": "ok",
+ "10.1007/s10955-012-0664-x|Hassani, S. H., Macris, N. & Urbanke, R. (2013). Threshold Saturation in Spatially Coupled Constraint Satisfaction Problems. Journal of Statistical Physics 150, 807–850.": "ok",
+ "10.1016/S0378-8733(99)00019-2|Borgatti, S. P. & Everett, M. G. (2000). Models of core/periphery structures. Social Networks 21, 375–395.": "ok",
+ "10.1103/PhysRevE.91.032803|Zhang, X., Martin, T. & Newman, M. E. J. (2015). Identification of core-periphery structure in networks. Physical Review E 91, 032803.": "ok",
+ "10.1103/PhysRevE.96.052313|Kojaku, S. & Masuda, N. (2017). Finding multiple core-periphery pairs in networks. Physical Review E 96, 052313.": "ok",
+ "10.1103/PhysRevE.83.016107|Karrer, B. & Newman, M. E. J. (2011). Stochastic blockmodels and community structure in networks. Physical Review E 83, 016107.": "ok",
+ "10.1214/18-AAP1381|Gulikers, L., Lelarge, M. & Massoulié, L. (2018). An impossibility result for reconstruction in the degree-corrected stochastic block model. The Annals of Applied Probability 28, 3002–3027.": "ok",
+ "10.1103/PhysRevE.78.046110|Lancichinetti, A., Fortunato, S. & Radicchi, F. (2008). Benchmark graphs for testing community detection algorithms. Physical Review E 78, 046110.": "ok",
+ "10.1038/nature06830|Clauset, A., Moore, C. & Newman, M. E. J. (2008). Hierarchical structure and the prediction of missing links in networks. Nature 453, 98–101.": "ok",
+ "10.1103/PhysRevLett.96.114102|Arenas, A., Díaz-Guilera, A. & Pérez-Vicente, C. J. (2006). Synchronization Reveals Topological Scales in Complex Networks. Physical Review Letters 96, 114102.": "ok",
+ "10.1109/ICDM.2012.139|Yang, J. & Leskovec, J. (2012). Community-Affiliation Graph Model for Overlapping Network Community Detection. 2012 IEEE 12th International Conference on Data Mining.": "ok",
+ "10.1103/PhysRevE.85.056109|Seshadhri, C., Kolda, T. G. & Pinar, A. (2012). Community structure and scale-free collections of Erdős–Rényi graphs. Physical Review E 85, 056109.": "ok",
+ "10.1086/210318|Watts, D. J. (1999). Networks, Dynamics, and the Small-World Phenomenon. American Journal of Sociology 105, 493–527.": "ok",
+ "10.1016/j.physa.2006.04.047|Guillaume, J.-L. & Latapy, M. (2006). Bipartite graphs as models of complex networks. Physica A 371, 795–813.": "ok",
+ "10.1073/pnas.1633576100|Bascompte, J., Jordano, P., Melián, C. J. & Olesen, J. M. (2003). The nested assembly of plant–animal mutualistic networks. Proceedings of the National Academy of Sciences 100, 9383–9387.": "ok",
+ "10.1111/j.0030-1299.2006.14583.x|Lewinsohn, T. M., Inácio Prado, P., Jordano, P., Bascompte, J. & Olesen, J. M. (2006). Structure in plant–animal interaction assemblages. Oikos 113, 174–184.": "ok",
+ "10.1609/aaai.v32i1.11905|Galhotra, S., Mazumdar, A., Pal, S. & Saha, B. (2018). The Geometric Block Model. Proceedings of the AAAI Conference on Artificial Intelligence 32.": "ok",
+ "10.1080/01621459.1987.10478385|Wang, Y. J. & Wong, G. Y. (1987). Stochastic Blockmodels for Directed Graphs. Journal of the American Statistical Association 82, 8–19.": "ok"
+}

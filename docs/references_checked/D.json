@@ -1,0 +1,19 @@
+{
+ "10.1007/978-1-4757-6568-7|Conway, J. H. & Sloane, N. J. A. (1999). Sphere Packings, Lattices and Groups (3rd ed.). Springer.": "ok",
+ "10.1002/jgt.3190080406|Boesch, F. & Tindell, R. (1984). Circulants and their connectivities. Journal of Graph Theory 8, 487–499.": "ok",
+ "10.1038/30918|Watts, D. J. & Strogatz, S. H. (1998). Collective dynamics of 'small-world' networks. Nature 393, 440–442.": "ok",
+ "10.1007/s100510050067|Barrat, A. & Weigt, M. (2000). On the properties of small-world network models. The European Physical Journal B 13, 547–560.": "ok",
+ "10.1016/S0375-9601(99)00757-4|Newman, M. E. J. & Watts, D. J. (1999). Renormalization group analysis of the small-world network model. Physics Letters A 263, 341–346.": "ok",
+ "10.1103/PhysRevE.60.7332|Newman, M. E. J. & Watts, D. J. (1999). Scaling and percolation in the small-world network model. Physical Review E 60, 7332–7342.": "ok",
+ "10.1038/35022643|Kleinberg, J. M. (2000). Navigation in a small world. Nature 406, 845.": "ok",
+ "10.1002/rsa.1022|Benjamini, I. & Berger, N. (2001). The diameter of long-range percolation clusters on finite cycles. Random Structures & Algorithms 19, 102–111.": "ok",
+ "10.1017/S0305004100032680|Broadbent, S. R. & Hammersley, J. M. (1957). Percolation processes. I. Crystals and mazes. Mathematical Proceedings of the Cambridge Philosophical Society 53, 629–641.": "ok",
+ "10.1016/1385-7258(81)90016-0|de Bruijn, N. G. (1981). Algebraic theory of Penrose's non-periodic tilings of the plane. I. Indagationes Mathematicae (Proceedings) 84, 39–52.": "ok",
+ "10.1051/jphys:01988004904058700|Entin-Wohlman, O., Kléman, M. & Pavlovitch, A. (1988). Penrose tiling approximants. Journal de Physique 49, 587–598.": "ok",
+ "10.1103/PhysRevLett.54.1392|Wooten, F., Winer, K. & Weaire, D. (1985). Computer Generation of Structural Models of Amorphous Si and Ge. Physical Review Letters 54, 1392–1395.": "ok",
+ "10.1016/j.cpc.2015.07.012|Hirel, P. (2015). Atomsk: A tool for manipulating and converting atomic data files. Computer Physics Communications 197, 212–219.": "ok",
+ "10.1103/PhysRev.78.275|Read, W. T. & Shockley, W. (1950). Dislocation Models of Crystal Grain Boundaries. Physical Review 78, 275–289.": "ok",
+ "10.2307/2303897|Robbins, H. E. (1939). A Theorem on Graphs, with an Application to a Problem of Traffic Control. The American Mathematical Monthly 46, 281–283.": "ok",
+ "10.1088/0305-4470/16/14/028|Wilkinson, D. & Willemsen, J. F. (1983). Invasion percolation: a new form of percolation theory. Journal of Physics A: Mathematical and General 16, 3365–3376.": "ok",
+ "10.1103/PhysRevE.61.4920|Knackstedt, M. A., Sahimi, M. & Sheppard, A. P. (2000). Invasion percolation with long-range correlations: First-order phase transition and nonuniversal scaling properties. Physical Review E 61, 4920–4934.": "ok"
+}
