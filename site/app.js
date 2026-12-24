@@ -99,7 +99,7 @@ class View {
   walkFrom(u, on = true) { this.walk = new Walk(this.cv, this.net, this.letter, { seed: u, inset: true, fill: this.fill, on, onstep: v => { this.seed = v; this.onpick(v); } }); this.seed = this.walk.at; this.live(); this.onpick(this.seed); }
   live() { cancelAnimationFrame(this.anim); const go = t => { if (this.which !== "close" || !this.walk || !cur) return; this.walk.fill = this.fill; this.walk.frame(t); this.anim = requestAnimationFrame(go); }; this.anim = requestAnimationFrame(go); }
   pick(px, py) {
-if (this.which === "close") { let b = 26 ** 2, j = -1; for (const [x, y, u] of this.walk.hits || []) { const d = (x - px) ** 2 + (y - py) ** 2; if (d < b) { b = d; j = u; } } if (j >= 0) { this.walk.next = performance.now() + 2500; this.walk.go(j); } return; } let b = 18 ** 2, j = -1; for (let i = 0; i < 1000; i++) { const [x, y] = this.xy(i), d = (x - px) ** 2 + (y - py) ** 2; if (d < b) { b = d; j = i; } } this.sel = j === this.sel ? -1 : j; this.draw(); this.onpick(this.sel); }
+if (this.which === "close") { let b = 26 ** 2, j = -1; for (const [x, y, u] of this.walk.hits || []) { const d = (x - px) ** 2 + (y - py) ** 2; if (d < b) { b = d; j = u; } } if (j >= 0) { this.walk.next = performance.now() + 1500; this.walk.go(j); } return; } let b = 18 ** 2, j = -1; for (let i = 0; i < 1000; i++) { const [x, y] = this.xy(i), d = (x - px) ** 2 + (y - py) ** 2; if (d < b) { b = d; j = i; } } this.sel = j === this.sel ? -1 : j; this.draw(); this.onpick(this.sel); }
   colours(name) {
     const n = this.net; this.fill = null; if (name === "none") return;
     const a = name === "degree" ? { v: n.k, kind: "deg" } : n.node[name], u = [...new Set(a.v)].sort((p, q) => p - q);
@@ -140,7 +140,7 @@ function local(net, seeds, size) {      // the nodes visited most by random walk
 }
 const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 class Walk {
-  constructor(cvs, net, letter, { size = 60, dwell = 1500, seed, inset = false, fill = null, onstep, on = true } = {}) {
+  constructor(cvs, net, letter, { size = 60, dwell = 600, seed, inset = false, fill = null, onstep, on = true } = {}) {
     Object.assign(this, { cvs, net, letter, size, dwell, inset, fill, onstep, on: on && !still(), at: seed ?? typical(net), prev: -1, N: new Map(), ghosts: [], E: [], trail: [], hop: null, next: 0, cam: null });
     this.home = this.at; this.gather(); for (let k = 0; k < 160; k++) this.relax(1 - k / 200); this.camera(1);
   }
@@ -155,8 +155,8 @@ class Walk {
     const Q = [...this.N.values()], n = Q.length; for (const q of Q) q.fx = q.fy = 0;
     for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) { const a = Q[i], b = Q[j]; let dx = a.x - b.x, dy = a.y - b.y; const f = 900 / (dx * dx + dy * dy + 4); dx *= f; dy *= f; a.fx += dx; a.fy += dy; b.fx -= dx; b.fy -= dy; }
     for (const [a, b] of this.E) { const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) + .1, f = .18 * (d - 26) / d; a.fx -= f * dx; a.fy -= f * dy; b.fx += f * dx; b.fy += f * dy; }
-    for (const q of Q) { q.vx = .78 * q.vx + .16 * (q.fx - .05 * q.x); q.vy = .78 * q.vy + .16 * (q.fy - .05 * q.y); q.x += Math.max(-14, Math.min(14, q.vx)) * heat; q.y += Math.max(-14, Math.min(14, q.vy)) * heat; q.a = Math.min(1, q.a + .04); }
-    this.heat = Math.max(.06, this.heat * .99); for (const g of this.ghosts) g.a -= .05; this.ghosts = this.ghosts.filter(g => g.a > 0);
+    for (const q of Q) { q.vx = .78 * q.vx + .16 * (q.fx - .05 * q.x); q.vy = .78 * q.vy + .16 * (q.fy - .05 * q.y); q.x += Math.max(-14, Math.min(14, q.vx)) * heat; q.y += Math.max(-14, Math.min(14, q.vy)) * heat; q.a = Math.min(1, q.a + .06); }
+    this.heat = Math.max(.06, this.heat * .99); for (const g of this.ghosts) g.a -= .06; this.ghosts = this.ghosts.filter(g => g.a > 0);
   }
   camera(f = .06) {
     const Q = [...this.N.values()], w = this.N.get(this.at), cx = Q.reduce((t, q) => t + q.x, 0) / Q.length * .6 + w.x * .4, cy = Q.reduce((t, q) => t + q.y, 0) / Q.length * .6 + w.y * .4, R = Q.map(q => Math.max(Math.abs(q.x - cx), Math.abs(q.y - cy))).sort((a, b) => a - b)[Math.floor(Q.length * .97)] || 1;
@@ -168,7 +168,10 @@ class Walk {
     this.go(to);
   }
   go(to) { if (to === this.at) return; this.trail = [this.at, ...this.trail].slice(0, 5); this.prev = this.at; const from = this.N.get(this.at); this.at = to; this.ghosts = this.ghosts.slice(-60); this.gather(); this.hop = { from, t: 0 }; this.onstep && this.onstep(to); }
-  frame(now) { if (this.on) { if (!this.next) this.next = now + this.dwell; if (now > this.next) { this.next = now + this.dwell; this.step(); } } else this.next = 0; this.relax(); this.camera(); if (this.hop && (this.hop.t += .04) >= 1) this.hop = null; this.paint(); }
+  frame(now) { if (this.on) { if (!this.next) this.next = now + this.dwell; if (now > this.next) { this.next = now + this.dwell; this.step(); } } else this.next = 0; 
+    const dt = Math.min(120, now - (this.last || now - 16)); this.last = now;      // motion follows the clock, not the frame rate
+    this.owed = Math.min(14, (this.owed || 0) + dt / 8.3); while (this.owed >= 1) { this.relax(); this.owed--; }
+    this.camera(1 - Math.exp(-dt / 120)); if (this.hop && (this.hop.t += dt / 180) >= 1) this.hop = null; this.paint(); }
   paint() {
     const { cvs, net } = this, s = cvs.clientWidth, r = Math.min(devicePixelRatio || 1, 2.5); if (!s) return; if (cvs.width !== Math.round(s * r)) cvs.width = cvs.height = Math.round(s * r);
     const g = cvs.getContext("2d"), k = cv(this.letter), ink = css("--ink"), bad = css("--bad"), K = Math.min(3.4, s * .44 / this.cam.R), z = s / 520, X = q => s / 2 + (q.x - this.cam.x) * K, Y = q => s / 2 + (q.y - this.cam.y) * K, R = q => (3.2 + 5.5 * Math.sqrt(net.k[q.u] / this.kmax)) * Math.max(.4, z), rk = net.w && rankW(net);
@@ -312,7 +315,7 @@ async function ticker(belt) {
     const c = C_[turn++ % C_.length], f = c.families[Math.floor(q() * c.families.length)], R = S.meta.filter(r => r.fam === f.name), r = R[Math.floor(q() * R.length)], net = await getNet(r.id); if (!belt.isConnected) return;
     const el = document.createElement("button"); el.className = `trow k-${f.letter}`; el.dataset.id = r.id;
     el.innerHTML = `<span class="tt">${glyph(f.letter)}<b>${esc(f.title)}</b><span>${esc(headText(r))}</span></span>${pic(r.id, "thumb")}<canvas></canvas><canvas></canvas>`; belt.append(el); lazy(el);
-    const [a, b] = el.querySelectorAll("canvas"); el.walk = new Walk(a, net, f.letter, { size: 34, dwell: 1500 + 900 * q() }); el.walk.paint();
+    const [a, b] = el.querySelectorAll("canvas"); el.walk = new Walk(a, net, f.letter, { size: 34, dwell: 550 + 350 * q() }); el.walk.paint();
     drawMatrix(b, net, f.letter, { order: "found", x: 0, y: 0, n: 1000 });
   };
   for (let i = 0; i < 6; i++) await add();
