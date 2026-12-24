@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1000 networks</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A 1000 × 1000-node network collection: a thousand synthetic networks with 1000 nodes and 4000 links each. Only the wiring differs.">
+<link rel="icon" href="favicon.svg?v=2d4b8c9" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Atkinson+Hyperlegible:wght@400;700&family=Martian+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="style.css?v=2d4b8c9">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/" aria-label="1000 networks, home"></a><span class="drafttag" title="Networks, families and names may still change">draft</span>
+  <nav>
+    <a href="#/explore" data-nav="explore">Explore</a>
+    <a href="#/cube" data-nav="cube">Cube</a>
+    <a href="#/map" data-nav="map">Map</a>
+    <a href="#/quiz" data-nav="quiz">Quiz</a>
+    <a href="#/data" data-nav="data">Data</a>
+  </nav>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search models…  /" aria-label="Search the collection" autocomplete="off" spellcheck="false">
+    <div class="sr" id="sr" hidden></div>
+  </div>
+</header>
+<nav class="cbar" id="cbar" aria-label="Classes" hidden></nav>
+<main id="view"></main>
+<footer>
+  <span>Developed by <a href="http://www.benfulcher.com/">Ben Fulcher</a>, <a href="https://dynamicsandneuralsystems.github.io/">Dynamics and Neural Systems Group</a>, School of Physics, The University of Sydney</span>
+  <span>Sibling of <a href="https://dynamicsandneuralsystems.github.io/1000x1000/">1000×1000</a>, a collection of time series</span>
+  <span><a href="https://github.com/DynamicsAndNeuralSystems/1000networks">Code on GitHub</a></span>
+  <span>Built with Claude Code (Anthropic)</span>
+</footer>
+
+<dialog id="modal" aria-labelledby="m-title">
+  <div class="m-head">
+    <div><div class="m-kicker" id="m-kicker"></div><h2 id="m-title"></h2></div>
+    <div class="m-nav">
+      <button class="icon" id="m-prev" aria-label="Previous network">‹</button>
+      <button class="icon" id="m-next" aria-label="Next network">›</button>
+      <button class="icon" id="m-close" aria-label="Close">×</button>
+    </div>
+  </div>
+  <div class="m-views">
+    <figure>
+      <div class="bar"><span class="seg" id="m-layout"></span><button class="mini" id="m-walk" hidden>Pause</button><select id="m-colour" aria-label="Colour nodes by"></select></div>
+      <canvas id="m-net" aria-label="Drawing of the network"></canvas>
+      <figcaption id="m-nodeinfo"></figcaption>
+    </figure>
+    <figure>
+      <div class="bar"><span class="seg" id="m-order"><button data-k="own" class="on">Model's order</button><button data-k="found">Sorted</button><button data-k="mix">Shuffled</button></span></div>
+      <canvas id="m-mat" role="img" aria-label="Adjacency matrix"></canvas>
+      <figcaption id="m-matinfo"></figcaption>
+    </figure>
+  </div>
+  <div class="m-cols">
+    <section id="m-card"></section>
+    <aside>
+      <h3>Degree distribution</h3>
+      <canvas id="m-deg" role="img" aria-label="Degree distribution"></canvas>
+      <div id="m-facts"></div>
+    </aside>
+  </div>
+  <section id="m-near"></section>
+</dialog>
+<script src="app.js?v=2d4b8c9"></script>
+</body>
+</html>
