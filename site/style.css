@@ -80,7 +80,7 @@ footer { display:flex; flex-wrap:wrap; gap:6px 24px; padding:22px 32px 34px; bor
 
 /* map */
 .mapwrap { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:18px; margin-top:16px } .mapwrap canvas { width:100%; height:min(72vh,680px); background:var(--surface); border:1px solid var(--line); border-radius:16px; touch-action:manipulation }
-.legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:14px } .legend button { background:none; border:0; padding:3px 2px; font-size:13px; color:var(--ink-2); display:flex; align-items:center; gap:6px } .legend i { width:11px; height:11px; border-radius:50%; background:var(--cdot) } .legend button.off { opacity:.35 } .legend b { font:600 10.5px var(--mono); color:var(--ink) }
+.legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:14px } .legend button { text-align:left; background:none; border:0; padding:3px 2px; font-size:13px; color:var(--ink-2); display:flex; align-items:center; gap:6px } .legend i { width:11px; height:11px; border-radius:50%; background:var(--cdot) } .legend button.off { opacity:.35 } .legend b { font:600 10.5px var(--mono); color:var(--ink) }
 .panel { background:var(--cbg,var(--surface)); border:1px solid var(--csoft,var(--line)); border-radius:16px; padding:14px; min-height:200px; text-align:left; width:100% } .panel b { display:block; margin-top:8px }
 
 /* modal */
@@ -107,7 +107,7 @@ figcaption { font-size:13px; color:var(--ink-2); margin-top:6px; min-height:2.8e
   .land,.cubepage,.mapwrap,.qgrid,.m-cols { grid-template-columns:minmax(0,1fr); gap:22px } .zoo { grid-template-columns:repeat(4,1fr) }
   .stamp { right:-6px; top:-34px } .title { margin-top:26px } .drafttag { margin-left:-4px }
   .land { display:flex; flex-direction:column; align-items:stretch; gap:0 } .land>div:first-child { display:contents } .ticker { order:2; height:430px; margin-bottom:24px } .zoo { order:3 }
-  .trow { padding:9px 10px; gap:8px; grid-template-columns:repeat(3,minmax(0,1fr)) } .tt { grid-column:1/-1; display:flex; align-items:center; gap:8px; min-width:0 } .tt .glyph { width:24px; height:24px; border-radius:7px } .tt b { margin:0; flex:none; max-width:70%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .tt span:last-child { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; min-width:0 } .seg button { padding:6px 9px; font-size:13px }
+  .trow { padding:9px 10px; gap:8px; grid-template-columns:repeat(3,minmax(0,1fr)) } .tt { grid-column:1/-1; display:flex; align-items:center; gap:8px; min-width:0 } .tt .glyph { width:24px; height:24px; border-radius:7px } .tt b { margin:0; flex:none; max-width:70%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .tt span:last-child { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; min-width:0 } .seg button { padding:6px 7px; font-size:12.5px }
   .mapwrap canvas { height:62vh } .tiles { grid-template-columns:repeat(auto-fill,minmax(145px,1fr)) } .v-both .tiles { grid-template-columns:1fr }
   dialog { padding:14px 14px 24px; width:calc(100vw - 12px); max-height:calc(100dvh - 12px) } .m-head { top:-14px } .m-views { grid-template-columns:minmax(0,1fr) } footer { padding:20px 16px }
 }
