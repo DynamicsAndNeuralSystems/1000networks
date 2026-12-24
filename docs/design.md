@@ -195,7 +195,7 @@ Sorting uses the wiring alone: six orderings compete, and the one that packs the
 A tap zooms in to a 100×100 window.
 Weights are shaded and negative links are red.
 
-**The front page** has networks drifting past, each with its whole drawing, a walking close-up and its sorted matrix.
+**The front page** has networks drifting past, each with its whole drawing and a walking close-up; matrices are left to the other pages.
 **The cube** stacks all the matrices as slices of a 1000×1000×1000 block.
 
 Layouts and orders are computed once, offline, and cached by the network's hash.

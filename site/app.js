@@ -307,16 +307,15 @@ function home() {
     </div><div class="ticker" aria-label="Networks from the collection, drifting past"><div class="belt"></div></div></section>`;
   ticker($(".belt"));
 }
-// Networks drift upwards: the whole drawing, a close-up of about 40 nodes, and the matrix sorted by what the wiring shows.
+// Networks drift upwards: the whole drawing beside a walking close-up of about 40 nodes.
 let tickRAF = 0;
 async function ticker(belt) {
   cancelAnimationFrame(tickRAF); const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, q = rngOf(String(Math.random())), C_ = S.index.classes; let turn = Math.floor(q() * C_.length), y = 0, last = 0, hold = false, busy = false;
   const add = async () => {
     const c = C_[turn++ % C_.length], f = c.families[Math.floor(q() * c.families.length)], R = S.meta.filter(r => r.fam === f.name), r = R[Math.floor(q() * R.length)], net = await getNet(r.id); if (!belt.isConnected) return;
     const el = document.createElement("button"); el.className = `trow k-${f.letter}`; el.dataset.id = r.id;
-    el.innerHTML = `<span class="tt">${glyph(f.letter)}<b>${esc(f.title)}</b><span>${esc(headText(r))}</span></span>${pic(r.id, "thumb")}<canvas></canvas><canvas></canvas>`; belt.append(el); lazy(el);
-    const [a, b] = el.querySelectorAll("canvas"); el.walk = new Walk(a, net, f.letter, { size: 34, dwell: 550 + 350 * q() }); el.walk.paint();
-    drawMatrix(b, net, f.letter, { order: "found", x: 0, y: 0, n: 1000 });
+    el.innerHTML = `<span class="tt">${glyph(f.letter)}<b>${esc(f.title)}</b><span>${esc(headText(r))}</span></span>${pic(r.id, "thumb")}<canvas></canvas>`; belt.append(el); lazy(el);
+    el.walk = new Walk(el.querySelector("canvas"), net, f.letter, { size: 34, dwell: 550 + 350 * q() }); el.walk.paint();
   };
   for (let i = 0; i < 6; i++) await add();
   const box = belt.parentElement; box.onpointerenter = e => hold = e.pointerType === "mouse"; box.onpointerleave = () => hold = false;
